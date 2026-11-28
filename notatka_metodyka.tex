@@ -1,0 +1,127 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\geometry{margin=2.3cm}
+\setlist[enumerate]{itemsep=0.25em,topsep=0.4em}
+\setlist[itemize]{itemsep=0.2em,topsep=0.35em}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\newcommand{\amax}{\alpha_{\max}}
+\newcommand{\bmax}{\beta_{\max}}
+\DeclareMathOperator{\atan}{atan2}
+\title{\vspace{-1.6em}Modelowanie chodu człowieka\\[0.3em]
+\large Zadanie projektowe nr 1 --- plan metodyki}
+\author{Zespół nr 1: Oliwia Partyka, Patrycja Borkowska, Ziemowit Jakuczun\\
+\textit{Modelowanie matematyczne, semestr zimowy 2026/27}\\
+Wydział Matematyki i Nauk Informacyjnych, Politechnika Warszawska}
+\date{20 listopada 2026}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\vspace{-1.2em}
+
+\section{Na czym polega zadanie}
+Mamy model matematyczny jednej kończyny dolnej w czasie zwykłego chodu. Modelem jest układ trzech równań różniczkowych zwyczajnych. Niewiadomymi funkcjami czasu są kąt zgięcia biodra $\alpha(t)$, kąt zgięcia kolana $\beta(t)$ oraz funkcja pomocnicza $\gamma(t)$. Pięć liczb opisuje konkretną osobę i tempo chodu: kadencja $f$, zakresy kątów $\amax$ i $\bmax$ oraz długości kości udowej $l_{\mathrm{f}}$ i piszczelowej $l_{\mathrm{t}}$.
+Z kątów i długości kości da się policzyć położenie kolana $(x_{\mathrm{k}}, y_{\mathrm{k}})$ i kostki $(x_{\mathrm{a}}, y_{\mathrm{a}})$. Biodro jest w tym modelu nieruchome w punkcie $(0,0)$. Oś $x$ jest kierunkiem chodu, oś $y$ jest pionowa.
+W projekcie trzeba zrobić trzy rzeczy.
+\begin{enumerate}
+  \item Napisać w MATLAB-ie program, który ze zmierzonych przebiegów $x_{\mathrm{k}}(t)$, $y_{\mathrm{k}}(t)$, $x_{\mathrm{a}}(t)$, $y_{\mathrm{a}}(t)$ wyznacza parametry $f$, $\amax$, $\bmax$, $l_{\mathrm{f}}$ i $l_{\mathrm{t}}$.
+  \item Sprawdzić ten program na danych sztucznych, wygenerowanych z układu równań, i zbadać, jak szum pomiarowy psuje estymaty.
+  \item Zestawić ten sam model z publicznym nagraniem chodu zdrowych osób dorosłych i ocenić, czy układ równań opisuje taki chód w sposób użyteczny.
+\end{enumerate}
+\section{Model}
+\begin{equation}
+\begin{cases}
+\dfrac{d\alpha}{dt} = -2\pi f\,\amax\,\gamma(t),\\[0.7em]
+\dfrac{d\beta}{dt} = \dfrac{4}{3}\bigl[\gamma(t)\bigr]^{2}\bmax
+  + \dfrac{8}{3}\,\gamma(t)\,\alpha(t)\,\dfrac{\bmax}{\amax}
+  \left[\atan\!\left(\gamma(t),\,\dfrac{\alpha(t)}{\amax}\right) \bmod 2\pi\right],\\[1.1em]
+\dfrac{d\gamma}{dt} = \dfrac{2\pi f}{\amax}\,\alpha(t).
+\end{cases}
+\label{eq:model}
+\end{equation}
+Położenie stawów:
+\begin{align}
+x_{\mathrm{k}}(t) &= l_{\mathrm{f}}\sin\alpha(t), &
+y_{\mathrm{k}}(t) &= -l_{\mathrm{f}}\cos\alpha(t), \label{eq:knee}\\
+x_{\mathrm{a}}(t) &= x_{\mathrm{k}}(t) - l_{\mathrm{t}}\sin\bigl(\beta(t)-\alpha(t)\bigr), &
+y_{\mathrm{a}}(t) &= y_{\mathrm{k}}(t) - l_{\mathrm{t}}\cos\bigl(\beta(t)-\alpha(t)\bigr).
+\label{eq:ankle}
+\end{align}
+Wartości przykładowe z instrukcji, użyte jako prawda przy danych syntetycznych:
+\[
+f = 0{,}95~\mathrm{Hz},\quad
+\amax = 18^{\circ},\quad
+\bmax = 30^{\circ},\quad
+l_{\mathrm{f}} = 36~\mathrm{cm},\quad
+l_{\mathrm{t}} = 32~\mathrm{cm}.
+\]
+Warunki początkowe: $\alpha(0) = -\amax$, $\beta(0) = 0$, $\gamma(0) = 0$. Chwila $t = 0$ jest wtedy, gdy udo jest wychylone maksymalnie do tyłu.
+W MATLAB-ie $\sin$, $\cos$, $\operatorname{atan2}$ i \texttt{ode45} liczą kąty w radianach. Wartości $18^{\circ}$ i $30^{\circ}$ przeliczymy przez $\pi/180$ przed całkowaniem. W omówieniu wyników kąty podamy w stopniach. Operację $\bmod\,2\pi$ z~\eqref{eq:model} realizuje funkcja \texttt{mod}, zgodnie z instrukcją.
+\section{Co da się odczytać z samego modelu}
+Równania na $\alpha$ i $\gamma$ nie zależą od $\beta$. Różniczkując pierwsze z nich i podstawiając trzecie, dostajemy oscylator harmoniczny
+\[
+\frac{d^{2}\alpha}{dt^{2}} = -(2\pi f)^{2}\,\alpha.
+\]
+Przy warunkach początkowych z instrukcji rozwiązanie jest jawne:
+\begin{equation}
+\alpha(t) = -\amax\cos(2\pi f t), \qquad \gamma(t) = -\sin(2\pi f t).
+\label{eq:closed}
+\end{equation}
+Kadencja $f$ jest więc częstością kąta biodra, a $\amax$ jego amplitudą. Iloraz $\alpha(t)/\amax$ i funkcja $\gamma(t)$ zależą już tylko od $f$.
+Prawa strona równania na $\beta$ jest proporcjonalna do $\bmax$. Po podstawieniu~\eqref{eq:closed} zostaje
+\[
+\frac{d\beta}{dt} = \bmax\,\varphi(t; f),
+\]
+gdzie funkcja $\varphi$ zależy od czasu i od samej kadencji. Przy $\beta(0) = 0$
+\begin{equation}
+\beta(t) = \bmax \int_{0}^{t} \varphi(s; f)\,ds.
+\label{eq:beta}
+\end{equation}
+Długości kości nie wchodzą do równań różniczkowych. Wchodzą tylko do geometrii~\eqref{eq:knee}--\eqref{eq:ankle}, więc przy biodrze w $(0,0)$
+\[
+l_{\mathrm{f}} = \sqrt{x_{\mathrm{k}}^{2}+y_{\mathrm{k}}^{2}}, \qquad
+l_{\mathrm{t}} = \sqrt{(x_{\mathrm{a}}-x_{\mathrm{k}})^{2}+(y_{\mathrm{a}}-y_{\mathrm{k}})^{2}},
+\]
+a kąty $\alpha$ i $\beta$ odtwarza się z kierunku odcinków biodro--kolano i kolano--kostka.
+Przy danych bez szumu pięć parametrów rozdziela się: $l_{\mathrm{f}}$ i $l_{\mathrm{t}}$ z długości odcinków, $f$ z okresu, $\amax$ z amplitudy biodra, $\bmax$ ze skali kąta kolana. Tę strukturę wykorzystamy w estymacji. Wzór~\eqref{eq:closed} będzie też sprawdzeniem, czy układ~\eqref{eq:model} jest poprawnie wpisany w \texttt{ode45}.
+\section{Plan eksperymentów}
+\subsection{Dane syntetyczne}
+\begin{enumerate}
+  \item Całkujemy~\eqref{eq:model} metodą \texttt{ode45} na odcinku kilku cykli chodu (okres cyklu to $1/f \approx 1{,}05~\mathrm{s}$).
+  \item Porównujemy $\alpha(t)$ i $\gamma(t)$ ze wzorem~\eqref{eq:closed}. Duża rozbieżność oznacza błąd implementacji.
+  \item Z rozwiązania liczymy współrzędne~\eqref{eq:knee}--\eqref{eq:ankle}. To jest pomiar idealny, przy znanych parametrach.
+  \item Do czterech współrzędnych dodajemy niezależny szum gaussowski o odchyleniu $\sigma$. Proponowane poziomy: $0$; $0{,}1$; $0{,}5$; $1$ i $2~\mathrm{cm}$.
+  \item Dla każdego $\sigma > 0$ powtarzamy losowanie $100$ razy. Dodatkowo, przy jednym poziomie szumu, powtarzamy próbę dla próbkowania $50$, $100$ i $200~\mathrm{Hz}$.
+\end{enumerate}
+\subsection{Estymacja w dwóch krokach}
+\begin{enumerate}
+  \item Z geometrii, próbka po próbce, odtwarzamy $\alpha(t)$, $\beta(t)$ oraz chwilowe długości kości. Za estymaty $l_{\mathrm{f}}$ i $l_{\mathrm{t}}$ bierzemy medianę po czasie, żeby pojedyncze próbki z dużym szumem nie decydowały o wyniku.
+  \item Do odtworzonego $\alpha(t)$ dopasowujemy
+  \[
+  \alpha(t) \approx -A\cos\bigl(2\pi f (t-t_{0})\bigr).
+  \]
+  Na danych syntetycznych $t_{0} = 0$ i $A = \amax$. Na danych rzeczywistych $t_{0}$ zostawiamy wolne, bo początek nagrania nie musi pokrywać się z maksymalnym wychyleniem uda do tyłu.
+  \item Przy znanym $f$ liczymy numerycznie całkę z~\eqref{eq:beta} i wyznaczamy $\bmax$ regresją liniową względem odtworzonego $\beta(t)$.
+\end{enumerate}
+\subsection{Estymacja łączna, jako porównanie}
+Te same parametry wyznaczymy też jedną optymalizacją nieliniowych najmniejszych kwadratów (\texttt{lsqnonlin}). Parametr
+\[
+\theta = \bigl(f,\ \amax,\ \bmax,\ l_{\mathrm{f}},\ l_{\mathrm{t}}\bigr)
+\]
+ma wszystkie składowe dodatnie. Funkcja celu to suma kwadratów różnic między zmierzonymi współrzędnymi kolana i kostki a współrzędnymi uzyskanymi z całkowania~\eqref{eq:model}. Punktem startowym będzie wynik metody dwuetapowej.
+Metoda dwuetapowa pokazuje, skąd bierze się każdy parametr. Metoda łączna jest odporniejsza, gdy szum psuje kąty liczone z pojedynczych próbek. W sprawozdaniu zestawimy obie.
+\subsection{Co uznamy za wynik badania szumu}
+Dla każdego parametru i każdego $\sigma$ podamy błąd średni, odchylenie standardowe i pierwiastek ze średniego błędu kwadratowego względem wartości użytej do generacji danych. Osobno podamy RMSE trajektorii kolana i kostki, w centymetrach. Na tej podstawie wskażemy, które parametry pozostają wiarygodne przy rosnącej niepewności pomiaru, a które rozjeżdżają się pierwsze.
+\subsection{Nagranie rzeczywiste}
+Użyjemy publicznego zbioru chodu zdrowych osób dorosłych. Instrukcja podaje jako przykład kolekcję
+\url{https://doi.org/10.6084/m9.figshare.c.6503791}.
+Po obejrzeniu zawartości wybierzemy nagrania z markerami biodra, kolana i kostki.
+Model ma biodro nieruchome, a w nagraniu miednica się przesuwa. Dlatego przed estymacją odejmiemy, w każdej chwili, położenie biodra i ustawimy oś pionową oraz kierunek chodu. Dalej stosujemy tę samą procedurę estymacji. Jakość opisu zmierzymy RMSE współrzędnych i kątów na kilku cyklach. Osobno sprawdzimy, czy kąt biodra jest bliski sinusoidzie~\eqref{eq:closed}, bo tego wymaga układ~\eqref{eq:model}. Jeśli kształt kolana albo biodra będzie systematycznie inny niż w modelu, napiszemy to wprost: taki wynik też odpowiada na pytanie o przydatność układu.
+
+\end{document}
