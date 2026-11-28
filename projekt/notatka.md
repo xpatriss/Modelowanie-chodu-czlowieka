@@ -1,16 +1,16 @@
 # Projekt 1 — notatka dla zespołu
 
-Zespół 1: Oliwia Partyka, Patrycja Borkowska.
-Kod: folder `projekt2`. Uruchomienie: w MATLAB-ie `cd` do tego folderu i `main`.
-Wstępny raport: `raport_wstepny.tex` (złożyć razem z katalogiem `wyniki/`).
+Zespół 1 · Oliwia, Patrycja i Ziemek.
+
+W MATLAB-ie ustaw folder roboczy na `projekt`. Polecenie `main` odtwarza doświadczenia syntetyczne. Polecenie `konsultacje` odtwarza tabelę i oba wykresy dla trzech nagrań. Gotowe materiały można również otworzyć bez MATLAB-a.
 
 Metoda w kodzie jest zgodna z konsultacją: **`fminsearch`** na sumie kwadratów różnic współrzędnych kolana i kostki.
 
 ## Zadanie w jednym akapicie
 
-Model jednej nogi, biodro w (0, 0). Pięć liczb: `f`, `amax`, `bmax`, `lf`, `lt`. Najpierw sami generujemy chód, udajemy że liczb nie znamy i odzyskujemy je z `x,y`. Potem dokładamy losowy błąd. Na końcu to samo na nagraniu Vicon (jeszcze nie ściągniętym).
+Model jednej nogi, biodro w (0, 0). Szukamy pięciu liczb określających częstotliwość, ruch uda i kolana oraz długości dwóch odcinków nogi. Najpierw sami generujemy chód i odzyskujemy znane parametry z położeń stawów. Potem dodajemy do położeń losowy błąd. Na końcu dopasowujemy model do pomiarów Vicon.
 
-Jeden herc to jeden krok na sekundę. Krok to jeden pełny obieg: od postawienia stopy do następnego.
+Jeden herc oznacza jeden pełny cykl tej samej nogi na sekundę.
 
 ## Co prowadzący podkreślił o kątach
 
@@ -25,7 +25,7 @@ Jeden herc to jeden krok na sekundę. Krok to jeden pełny obieg: od postawienia
 3. Funkcja celu: rozwiązujemy układ, liczymy `x,y` kolana i kostki, sumujemy kwadraty różnic względem pomiaru.
 4. `fminsearch` schodzi do minimum. Parametry trzymane dodatnie przez logarytm (`param_do_wektor`).
 
-Na nagraniu najpierw odejmujemy biodro, potem przesuwamy czas tak, żeby `t = 0` było w pierwszym szczycie uda do tyłu. Warunek początkowy modelu jest wtedy ten sam co w instrukcji.
+W każdej klatce odejmujemy położenie biodra. Ustawiamy oś poziomą w kierunku chodu, a pionową w górę. Początek porównania przypada na wychylenie uda do tyłu. W tej chwili model zakłada wyprostowane kolano (β = 0°). W nagraniu kolano może być już zgięte.
 
 ## Co już wychodzi
 
@@ -43,13 +43,32 @@ Szum, 10 powtórzeń, RMSE:
 | 1 | 0,0002 | 0,104 | 0,230 | 0,065 | 0,076 |
 | 2 | 0,0005 | 0,137 | 0,361 | 0,126 | 0,168 |
 
-Najszybciej psuje się `bmax`, potem kąt uda i długości. Tempo prawie stoi.
+Spośród dwóch parametrów kątowych większy błąd ma `bmax`. Przy szumie 2 cm błąd częstotliwości wyniósł około 0,0005 Hz. Każdą kolumnę czytamy w jej własnych jednostkach.
 
-## Nagranie (do zrobienia)
+## Co pokazać na konsultacjach
 
-Zbiór: https://doi.org/10.6084/m9.figshare.c.6503791 — zdrowi dorośli, nie osoby po udarze.
+1. Otwórz [kąty w symulacji](wyniki/fale.png). Dla parametrów z zadania kąt uda osiąga 18°, a kolano dochodzi do 31,9° przy zadanym `bmax = 30°`. Bez szumu program odzyskuje wszystkie pięć zadanych wartości z dokładnością do zaokrąglenia.
+2. Pokaż tabelę szumu powyżej. Przy szumie 1 cm błąd RMSE parametru kąta kolana wynosi około 0,23°. Pomiary syntetyczne powstały z tych samych równań, które potem dopasowujemy.
+3. Otwórz [porównanie kątów](konsultacje/03_katy_z_nagran.png) oraz [położenie kolana i kostki](konsultacje/04_polozenie_stawow.png). Każda kolumna to jedna osoba. Niebieska linia przedstawia pomiar, a pomarańczowa dopasowany model.
 
-Potrzebny MoCap Toolbox: https://github.com/mocaptoolbox/mocaptoolbox
+| Osoba | Częstotliwość z pomiaru [Hz] | Z modelu [Hz] | Największe zgięcie kolana w pomiarze [°] | W modelu [°] | RMSE współrzędnej [cm] |
+|---|---:|---:|---:|---:|---:|
+| SUBJ01 | 0,94 | 0,96 | 65,4 | 25,3 | 4,36 |
+| SUBJ02 | 0,97 | 0,98 | 60,7 | 15,3 | 4,59 |
+| SUBJ03 | 0,85 | 0,87 | 60,2 | 5,2 | 4,75 |
+
+W tych trzech próbach model odtwarza rytm cyklu z różnicą poniżej 0,03 Hz. Na wykresie kostki dobrze widać okresowość ruchu w poziomie. Gdy osoba zgina kolano i unosi kostkę, model zaniża zarówno duży szczyt zgięcia, jak i wysokość uniesienia. Największą różnicę szczytów kolana widać u SUBJ03 (około 55°). Celem optymalizacji jest dopasowanie czterech współrzędnych łącznie. Dobry rytm nie gwarantuje zgodności każdego kąta.
+
+[Pełna tabela](konsultacje/05_parametry.csv) zawiera pięć dopasowanych parametrów i granice wykorzystanych fragmentów. SSE jest sumą kwadratów różnic dla czterech współrzędnych kolana i kostki we wszystkich N klatkach. RMSE współrzędnej to √(SSE / (4N)), w centymetrach. Częstotliwość pomiarową liczymy jako liczbę pełnych cykli podzieloną przez ich łączny czas. Kąty pomiarowe obliczamy z kierunków dwóch odcinków nogi w płaszczyźnie chodu.
+
+## Jak odtworzyć pomiary rzeczywiste
+
+Wybraliśmy pierwsze trzy osoby z części zbioru dla zdrowych dorosłych, zawsze próbę chodu nr 1 i lewą nogę. Wszystkie trzy nagrania mają 100 klatek/s. W każdym porównujemy dwa pełne cykle. Granice wyznaczają pierwszy i ostatni wyraźny dołek kąta uda w ciągłym odcinku z poprawnymi danymi. Wygładzanie obejmuje 5 próbek i służy wyłącznie do wybrania granic. Do dopasowania wykorzystujemy oryginalne współrzędne.
+
+Na tym komputerze wystarczy uruchomić `konsultacje` w folderze `projekt`. Po sklonowaniu repozytorium na inny komputer trzeba uzupełnić dwa lokalne katalogi pomijane przez Git.
+
+- Do `projekt/zaplecze/dane/` skopiuj pliki `SUBJ1 (1).c3d`, `SUBJ2 (1).c3d`, `SUBJ3 (1).c3d` z folderów SUBJ01–SUBJ03 w archiwum `138_HealthyPiG.zip`. Próba oznaczona (0) jest kalibracją na stojąco. [Van Criekinge i in., Figshare](https://doi.org/10.6084/m9.figshare.24192480.v1)
+- Umieść MoCap Toolbox w `projekt/zaplecze/mocaptoolbox/`, tak aby bezpośrednio w tym katalogu leżał `mcread.m`. Skrypt sam dodaje ten katalog do ścieżki MATLAB-a. Przeliczono w MATLAB-ie R2025b z rewizją toolboxa `a2c34462f2423bbdd9f464728493437504368ce6`. [MoCap Toolbox](https://github.com/mocaptoolbox/mocaptoolbox/tree/a2c34462f2423bbdd9f464728493437504368ce6)
 
 Kody Plug-in Gait, jedna noga:
 
@@ -59,9 +78,7 @@ Kody Plug-in Gait, jedna noga:
 | `LFEO` albo `RFEO` | kolano |
 | `LTIO` albo `RTIO` | kostka |
 
-Po wczytaniu: `analizuj_nagranie('plik.c3d', 'L')`.
-
-Na konsultacji wyników: kilka osób, nie 130. Na oko dwie górki kolana. Do sprawozdania suma kwadratów, jeden przykład trafiony i jeden słaby, potem ta sama miara na większej grupie. Wykres kątów i `x,y`.
+Pojedynczą próbę można też przeanalizować przez `analizuj_nagranie('zaplecze/dane/SUBJ1 (1).c3d', 'L', true)` po dodaniu MoCap Toolbox do ścieżki.
 
 ## Pliki, które się liczą
 
@@ -75,7 +92,5 @@ Na konsultacji wyników: kilka osób, nie 130. Na oko dwie górki kolana. Do spr
 | `przesun_do_szczytu.m` | t = 0 w szczycie uda w tył |
 | `wczytaj_c3d.m`, `konczyna_z_pig.m` | nagranie |
 | `analizuj_nagranie.m` | cała ścieżka na `.c3d` |
-
-`estymuj_dwuetapowo.m` zostaje w folderze, **nie jest metodą ze sprawozdania**.
 
 Rysunki: `wyniki/fale.png`, `noga.png`, `dopasowanie_czyste.png`, `dopasowanie_szum1cm.png`, `katy_szum1cm.png`, `szum.png`.

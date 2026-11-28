@@ -1,28 +1,34 @@
-function dane = przesun_do_szczytu(t, xk, yk, xa, ya)
+function dane = przesun_do_szczytu(t, xk, yk, xa, ya, pelne_cykle)
 % t = 0 w pierwszym szczycie wychylenia uda do tyłu.
 
 t = t(:);
+if nargin < 6
+    pelne_cykle = false;
+end
 [alfa, ~] = geometria(xk(:), yk(:), xa(:), ya(:));
 dt = median(diff(t));
-min_odl = max(2, round(0.35 / dt));
-
-idx = [];
-for i = 2:numel(alfa) - 1
-    if alfa(i) <= alfa(i - 1) && alfa(i) < alfa(i + 1)
-        if isempty(idx) || (i - idx(end)) >= min_odl
-            idx(end + 1) = i; %#ok<AGROW>
-        end
+% Wyraźne minima po stronie tylnej. Próg odnosi się do zakresu danej próby.
+alfa_s = movmean(alfa, max(3, 2 * floor(0.025 / dt) + 1));
+zakres = max(alfa_s) - min(alfa_s);
+minima = islocalmin(alfa_s, 'MinProminence', 0.1 * zakres, ...
+    'MinSeparation', max(2, round(0.35 / dt)));
+idx = find(minima & alfa_s < min(alfa_s) + 0.35 * zakres);
+if pelne_cykle
+    if numel(idx) < 2
+        error('Za mało wyraźnych minimów uda, aby wybrać pełny cykl chodu.');
+    end
+    koniec = idx(end);
+else
+    koniec = numel(t);
+    if isempty(idx)
+        [~, idx] = min(alfa_s);
     end
 end
-if isempty(idx)
-    [~, i0] = min(alfa);
-else
-    i0 = idx(1);
-end
-
-dane.t = t(i0:end) - t(i0);
-dane.xk = xk(i0:end);
-dane.yk = yk(i0:end);
-dane.xa = xa(i0:end);
-dane.ya = ya(i0:end);
+fragment = idx(1):koniec;
+dane.t = t(fragment) - t(idx(1));
+dane.xk = xk(fragment);
+dane.yk = yk(fragment);
+dane.xa = xa(fragment);
+dane.ya = ya(fragment);
+dane.minima = idx;
 end

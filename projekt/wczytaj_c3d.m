@@ -35,4 +35,6 @@ end
 
 kol = (idx - 1) * 3 + (1:3);
 xyz = d.data(:, kol);
+% MoCap może zwrócić trzy zera w klatce bez pozycji stawu.
+xyz(all(xyz == 0,2),:) = NaN;
 end

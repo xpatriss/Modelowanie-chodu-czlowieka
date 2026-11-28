@@ -1,7 +1,13 @@
-# polecenie
+# Lokalne materiały z zajęć
 MM 26Z P1 G11 Z1.pdf
+TrescZadania.pdf
+WymaganieJakWygladaSprawozdanie.pdf
+TranskrypcjaKonsultacje.txt
 
-# dane motion capture
+# Lokalne nagrania i pobrany MoCap Toolbox
+/projekt/narzedzia/
+138_HealthyPiG.zip
+mm-gait-42450060.zip
 *.c3d
 mocaptoolbox/
 MoCapToolbox/

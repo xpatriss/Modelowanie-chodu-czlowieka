@@ -8,6 +8,15 @@ kolano = kolano(:, 1:3);
 kostka = kostka(:, 1:3);
 
 ok = all(isfinite([biodro, kolano, kostka]), 2);
+% Wybierz ciągły fragment, aby luki w nagraniu nie skracały czasu cyklu.
+granice = diff([false; ok; false]);
+pocz = find(granice == 1);
+kon = find(granice == -1) - 1;
+if isempty(pocz)
+    error('Brak wspólnych poprawnych klatek dla trzech stawów.');
+end
+[~, j] = max(kon - pocz + 1);
+ok = pocz(j):kon(j);
 biodro = biodro(ok, :);
 kolano = kolano(ok, :);
 kostka = kostka(ok, :);
@@ -34,6 +43,7 @@ dane.xa = rel_a(:, 1) * e_chod(1) + rel_a(:, 2) * e_chod(2);
 dane.ya = rel_a(:, 3);
 dane.t = (0:numel(dane.xk) - 1).' / fs;
 dane.fs = fs;
+dane.pierwsza_probka = pocz(j);
 
 % W modelu kolano jest ponizej biodra.
 if median(dane.yk) > 0
