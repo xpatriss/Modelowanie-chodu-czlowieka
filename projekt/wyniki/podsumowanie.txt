@@ -1,0 +1,6 @@
+zestaw1 prawda: f=0.9500 amax=18.0000 bmax=30.0000 lf=36.0000 lt=32.0000
+zestaw1 start:  f=0.9494 amax=17.9356 bmax=31.6940 lf=36.0000 lt=32.0000
+zestaw1 est:    f=0.9500 amax=18.0000 bmax=30.0000 lf=36.0000 lt=32.0000 sse=3.84275e-08
+zestaw2 prawda: f=1.1000 amax=22.0000 bmax=40.0000 lf=40.0000 lt=34.0000
+zestaw2 est:    f=1.1000 amax=22.0000 bmax=40.0000 lf=40.0000 lt=34.0000 sse=7.36758e-08
+beta_max_z_modelu_deg 30.000000  beta_max_z_przebiegu_deg 31.927768

@@ -1,0 +1,40 @@
+# polecenie
+MM 26Z P1 G11 Z1.pdf
+
+# dane motion capture
+*.c3d
+mocaptoolbox/
+MoCapToolbox/
+
+# MATLAB
+*.asv
+*.m~
+*.autosave
+*.mex*
+*.mlappinstall
+*.mltbx
+*.mat
+slprj/
+*.slxc
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# system
+Thumbs.db
+Desktop.ini
+.DS_Store
+*~

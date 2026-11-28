@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{hyperref}
+
+\geometry{margin=2.4cm}
+\sisetup{output-decimal-marker={,}}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+\graphicspath{{wyniki/}}
+
+\newcommand{\amax}{\alpha_{\max}}
+\newcommand{\bmax}{\beta_{\max}}
+\DeclareMathOperator{\atan}{atan2}
+
+\title{Modelowanie chodu człowieka\\[0.25em]
+\large Zadanie projektowe nr 1 --- wstępne wyniki}
+\author{Zespół nr 1: Oliwia Partyka, Patrycja Borkowska\\
+\textit{Modelowanie matematyczne, semestr zimowy 2026/27}\\
+Wydział Matematyki i Nauk Informacyjnych, Politechnika Warszawska}
+\date{28 listopada 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+To nie jest jeszcze sprawozdanie. Są tu: model, metoda uzgodniona na konsultacji oraz wyniki na danych syntetycznych. Nagrania Vicon nie są jeszcze włączone.
+
+\section{Model}
+
+Układ trzech równań na kąt biodra $\alpha$, kąt kolana $\beta$ i zmienną pomocniczą $\gamma$:
+\begin{equation}
+\begin{cases}
+\dfrac{d\alpha}{dt} = -2\pi f\,\amax\,\gamma(t),\\[0.6em]
+\dfrac{d\beta}{dt} = \dfrac{4}{3}\bigl[\gamma(t)\bigr]^{2}\bmax
+  + \dfrac{8}{3}\,\gamma(t)\,\alpha(t)\,\dfrac{\bmax}{\amax}
+  \left[\atan\!\left(\gamma(t),\,\dfrac{\alpha(t)}{\amax}\right) \bmod 2\pi\right],\\[1em]
+\dfrac{d\gamma}{dt} = \dfrac{2\pi f}{\amax}\,\alpha(t).
+\end{cases}
+\label{eq:model}
+\end{equation}
+Biodro jest w $(0,0)$. Kolano i kostka:
+\begin{align*}
+x_{\mathrm{k}} &= l_{\mathrm{f}}\sin\alpha, &
+y_{\mathrm{k}} &= -l_{\mathrm{f}}\cos\alpha,\\
+x_{\mathrm{a}} &= x_{\mathrm{k}} - l_{\mathrm{t}}\sin(\beta-\alpha), &
+y_{\mathrm{a}} &= y_{\mathrm{k}} - l_{\mathrm{t}}\cos(\beta-\alpha).
+\end{align*}
+Pięć parametrów: kadencja $f$, $\amax$, $\bmax$, długości $l_{\mathrm{f}}$ i $l_{\mathrm{t}}$.
+Warunek początkowy z instrukcji: $\alpha(0)=-\amax$, $\beta(0)=0$, $\gamma(0)=0$.
+Jeden herc to jeden krok na sekundę; krok to jeden pełny obieg.
+
+Przy tych warunkach $\alpha(t)=-\amax\cos(2\pi f t)$. $\amax$ jest więc największym wychyleniem uda. $\bmax$ nie jest największym $\beta$: przy $f=\SI{0,95}{Hz}$, $\amax=\SI{18}{\degree}$, $\bmax=\SI{30}{\degree}$ kąt kolana dochodzi do $\SI{31,9}{\degree}$ i ma dwie górki na cykl (rys.~\ref{fig:fale}).
+
+\section{Metoda}
+
+Dane syntetyczne: przyjmujemy parametry, całkujemy~\eqref{eq:model} (\texttt{ode45}), liczymy współrzędne. Potem udajemy, że parametrów nie znamy.
+
+Punkt startowy z pomiaru: $l_{\mathrm{f}}$ i $l_{\mathrm{t}}$ jako mediany długości odcinków, $f$ z odstępu między maksimami $\alpha$, $\amax=\max\alpha$, $\bmax=\max\beta$. To ostatnie jest celowo przybliżone.
+
+Funkcja celu to suma kwadratów różnic czterech współrzędnych między pomiarem a trajektorią z~\eqref{eq:model}. Minimum szukamy funkcją \texttt{fminsearch}. Parametry trzymamy dodatnie, licząc w logarytmach. Jeśli szum dubluje maksima $\alpha$, porównujemy start z $f$ i z $f/2$ i bierzemy ten o mniejszej funkcji celu.
+
+Niepewność: do każdej współrzędnej, w każdej chwili, niezależny błąd $\mathcal{N}(0,\sigma^{2})$. Dla $\sigma>0$ powtarzamy losowanie $N=10$ razy. To jest przebieg próbny; do sprawozdania można podnieść $N$.
+
+\section{Wyniki na danych syntetycznych}
+
+Zestaw z instrukcji oraz drugi, dowolny:
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+& $f$ [Hz] & $\amax$ [$^\circ$] & $\bmax$ [$^\circ$] & $l_{\mathrm{f}}$ [cm] & $l_{\mathrm{t}}$ [cm] \\
+\midrule
+prawda & 0,950 & 18,000 & 30,000 & 36,000 & 32,000 \\
+start & 0,949 & 17,936 & 31,694 & 36,000 & 32,000 \\
+\texttt{fminsearch} & 0,950 & 18,000 & 30,000 & 36,000 & 32,000 \\
+\midrule
+prawda & 1,100 & 22,000 & 40,000 & 40,000 & 34,000 \\
+\texttt{fminsearch} & 1,100 & 22,000 & 40,000 & 40,000 & 34,000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dla pierwszego zestawu funkcja celu spada z $84$ do $3{,}8\cdot 10^{-8}$.
+Dopasowanie współrzędnych: rys.~\ref{fig:fit0}.
+Start $\bmax\approx\SI{31,7}{\degree}$ schodzi do $\SI{30}{\degree}$, zgodnie z tym, że $\max\beta\neq\bmax$.
+
+RMSE estymat przy szumie ($N=10$):
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$\sigma$ [cm] & $f$ [Hz] & $\amax$ [$^\circ$] & $\bmax$ [$^\circ$] & $l_{\mathrm{f}}$ [cm] & $l_{\mathrm{t}}$ [cm] \\
+\midrule
+0,00 & 0,0000 & 0,000 & 0,000 & 0,000 & 0,000 \\
+0,10 & 0,0000 & 0,006 & 0,026 & 0,007 & 0,012 \\
+0,50 & 0,0001 & 0,030 & 0,084 & 0,036 & 0,041 \\
+1,00 & 0,0002 & 0,104 & 0,230 & 0,065 & 0,076 \\
+2,00 & 0,0005 & 0,137 & 0,361 & 0,126 & 0,168 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Przy $\sigma=\SI{2}{cm}$ typowy błąd $\bmax$ to około $\SI{0,4}{\degree}$. Kadencja prawie nie drży. Przykład dopasowania przy $\sigma=\SI{1}{cm}$: rys.~\ref{fig:fit1} i~\ref{fig:katy}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{fale.png}
+\caption{Kąty z~\eqref{eq:model}. $\alpha$ pokrywa się z $-\amax\cos(2\pi f t)$. $\beta$ ma dwie górki na cykl i przekracza $\bmax$.}
+\label{fig:fale}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{noga.png}
+\caption{Kilka położeń nogi w cyklu. Biodro w $(0,0)$.}
+\label{fig:noga}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{dopasowanie_czyste.png}
+\caption{Współrzędne wygenerowane i odtworzone, bez szumu.}
+\label{fig:fit0}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{dopasowanie_szum1cm.png}
+\caption{Pomiar z $\sigma=\SI{1}{cm}$ i trajektoria po \texttt{fminsearch}.}
+\label{fig:fit1}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{katy_szum1cm.png}
+\caption{Kąty z geometrii przy $\sigma=\SI{1}{cm}$ oraz kąty z dopasowanego modelu.}
+\label{fig:katy}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{szum.png}
+\caption{RMSE parametrów w funkcji $\sigma$.}
+\label{fig:szum}
+\end{figure}
+
+\section{Dane rzeczywiste --- plan}
+
+Zbiór: \url{https://doi.org/10.6084/m9.figshare.c.6503791}, osoby zdrowe.
+Pliki \texttt{.c3d}, wczytanie: MoCap Toolbox (\texttt{mcread}).
+Jedna noga, kody Plug-in Gait: biodro \texttt{LFEP} albo \texttt{RFEP}, kolano \texttt{LFEO}/\texttt{RFEO}, kostka \texttt{LTIO}/\texttt{RTIO}.
+Od każdej klatki odejmujemy biodro. Płaszczyzna modelu: kierunek chodu i pion.
+Czas przesuwamy tak, by $t=0$ było w szczycie uda do tyłu. Dalej ten sam \texttt{fminsearch}.
+
+Nie ma tu wartości referencyjnych parametrów. Miara jakości to ta sama suma kwadratów oraz wykresy $\alpha$, $\beta$ i współrzędnych. Plan: kilka osób, jeden przebieg dobrze dopasowany i jeden słaby, potem ta sama miara na większej grupie. W kolanie modelu są dwie górki --- na nagraniu kształt może być inny.
+
+\section{Co zostanie dopisane}
+
+Większe $N$ w badaniu szumu. Kilka nagrań zdrowych dorosłych, lewa i prawa noga. Tabele SSE i wykresy do sprawozdania.
+
+\end{document}
