@@ -18,9 +18,8 @@ disp(podsumowanie)
 widoczne = matlab.lang.OnOffSwitchState(usejava('desktop') && ~batchStartupOptionUsed);
 fig = figure('Visible',widoczne,'Theme','light','Position',[60 60 800 430]);
 histogram(blad,'BinWidth',2,'FaceColor',[0.12 0.41 0.61]);
-xline(med,'--',sprintf('Mediana %.2f°',med),'LineWidth',1.5);
-xlabel('RMSE kąta zgięcia w stawie kolanowym [°]'); ylabel('Liczba osób');
-title(sprintf('Błąd dopasowania dla lewej kończyny (n = %d)',numel(ok)));
+xline(med,'--',['Mediana ' strrep(sprintf('%.2f°',med),'.',',')],'LineWidth',1.5);
+xlabel('RMSE_{\beta} [°]'); ylabel('Liczba osób');
 grid on
 exportgraphics(fig,fullfile(katalog,'histogram_RMSE.png'),'Resolution',150);
 if ~widoczne, close(fig); end
@@ -35,13 +34,16 @@ for j = 1:2
     ax(j) = nexttile;
     plot(p(:,1),p(:,2),'LineWidth',1.6); hold on
     plot(p(:,1),p(:,3),'--','LineWidth',1.6);
-    xlabel('Czas od początku fragmentu [s]');
-    ylabel('Kąt zgięcia w stawie kolanowym β [°]');
+    xlabel('{\it t} [s]');
+    ylabel('\beta [°]');
     title({sprintf('%s — SUBJ%02d',opisy(j),wyniki.SUBJ(i)), ...
-        sprintf('Próba %d, RMSE %.2f°',wyniki.proba(i),wyniki.RMSE_beta_deg(i))});
+        ['RMSE_{\beta} = ' strrep(sprintf('%.2f°',wyniki.RMSE_beta_deg(i)),'.',',')]});
     legend('Pomiar','Model','Location','best'); grid on
 end
 linkaxes(ax,'y');
+for a = ax
+    xticklabels(a,strrep(xticklabels(a),'.',','));
+end
 exportgraphics(fig,fullfile(katalog,'przyklady_kolano.png'),'Resolution',150);
 if ~widoczne, close(fig); end
 end

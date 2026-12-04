@@ -25,7 +25,8 @@ end
 
 osoby = (1:138)';
 kolumny = {'proba','cykle','N','f_model_Hz','amax_deg','bmax_deg','lf_cm','lt_cm', ...
-    'SSE_cm2','RMSE_wspolrzednej_cm','RMSE_beta_deg','szczyt_pomiar_deg','szczyt_model_deg'};
+    'SSE_cm2','RMSE_wspolrzednej_cm','RMSE_beta_deg','szczyt_pomiar_deg','szczyt_model_deg', ...
+    'f_pomiar_Hz','RMSE_alfa_deg','lf_pomiar_2D_cm','lt_pomiar_2D_cm'};
 wyniki = [table(osoby,'VariableNames',{'SUBJ'}), ...
     array2table(nan(numel(osoby),numel(kolumny)),'VariableNames',kolumny)];
 wyniki.strona = repmat("L",numel(osoby),1);
@@ -59,7 +60,7 @@ for i = 1:numel(osoby)
             w = estymuj_fminsearch(d.t,d.xk,d.yk,d.xa,d.ya,w,opcje);
         end
         assert(w.status == 1,'Optymalizacja nie osiągnęła zbieżności.');
-        [~,beta] = geometria(d.xk,d.yk,d.xa,d.ya);
+        [alfa,beta,lf,lt] = geometria(d.xk,d.yk,d.xa,d.ya);
         pomiar = rad2deg(beta);
         model = rad2deg(w.beta_m);
         n = numel(d.t);
@@ -67,9 +68,12 @@ for i = 1:numel(osoby)
             'Niepoprawny wynik dopasowania.');
         assert(all(d.yk < 0) && all(d.ya < d.yk),'Niepoprawna geometria stawów.');
         rmse = sqrt(mean((model-pomiar).^2));
-        wyniki{i,kolumny} = [nr,numel(d.minima)-1,n,w.f,rad2deg(w.amax), ...
+        cykle = numel(d.minima)-1;
+        alfa_model = -w.amax*cos(2*pi*w.f*d.t);
+        wyniki{i,kolumny} = [nr,cykle,n,w.f,rad2deg(w.amax), ...
             rad2deg(w.bmax),w.lf,w.lt,w.sse,sqrt(w.sse/(4*n)), ...
-            rmse,max(pomiar),max(model)];
+            rmse,max(pomiar),max(model),cykle/(d.t(end)-d.t(1)), ...
+            sqrt(mean(rad2deg(alfa_model-alfa).^2)),median(lf),median(lt)];
         przebiegi{i} = [d.t,pomiar,model];
         wyniki.status(i) = "OK";
         fprintf('SUBJ%02d (%d/138): RMSE kolana %.2f°\n',osoby(i),i,rmse);

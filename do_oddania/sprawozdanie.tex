@@ -1,8 +1,13 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
 \usepackage[polish]{babel}
-\usepackage{lmodern}
 \usepackage{microtype}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{amsmath}
@@ -62,10 +67,11 @@
 \section*{Lista symboli matematycznych i akronimów}
 \phantomsection
 \addcontentsline{toc}{section}{Lista symboli matematycznych i akronimów}
-\begin{tabular}{@{}p{0.24\textwidth}p{0.69\textwidth}@{}}
+\noindent\textbf{Symbole matematyczne}\par\smallskip
+\noindent\begin{tabular}{@{}p{0.24\textwidth}p{0.71\textwidth}@{}}
   $t,\ \Delta t$ & czas i odstęp czasu między próbkami \\
   $\alpha,\ \beta$ & kąty zgięcia w stawie biodrowym i kolanowym \\
-  $\gamma,\ \phi$ & funkcja pomocnicza układu i kąt używany w równaniu na $\beta$ \\
+  $\gamma,\ \phi$ & zmienna pomocnicza i kąt fazowy modelu \\
   $f$ & częstotliwość pełnego cyklu ruchu jednej kończyny \\
   $\amax,\ \bmax$ & parametry modelu związane z zakresem zmian obu kątów \\
   $\lfem,\ \ltib$ & długości kości udowej i kości piszczelowej \\
@@ -78,10 +84,17 @@
   $\varepsilon,\ \sigma$ & losowy błąd współrzędnej i jego odchylenie standardowe \\
   $\mathcal N(0,\sigma^2)$ & rozkład normalny o średniej zero i wariancji $\sigma^2$ \\
   $\atantwo$ & dwuargumentowa funkcja arcus tangens \\
-  \addlinespace
-  C3D & format pliku z pomiarami ruchu w trzech wymiarach \\
+  $a,\ b$ & współczynniki cosinusa i sinusa przy wyborze częstotliwości \\
+  $\rmse_{\mathrm{wsp}}$ & RMSE obliczony łącznie dla czterech współrzędnych \\
+  $\rmse_{\alpha},\ \rmse_{\beta}$ & RMSE przebiegu kąta biodrowego i kolanowego \\
+\end{tabular}
+
+\medskip\noindent\textbf{Akronimy i oznaczenia w nagraniach}\par\smallskip
+\noindent\begin{tabular}{@{}p{0.24\textwidth}p{0.71\textwidth}@{}}
+  C3D & format zapisu pomiarów ruchu (ang. \textit{Coordinate 3D}) \\
   FFT & szybka transformata Fouriera (ang. \textit{fast Fourier transform}) \\
-  MATLAB & środowisko obliczeniowe użyte w projekcie \\
+  LFEP, LFEO, LTIO & oznaczenia środków lewego biodra, kolana i stawu skokowego \\
+  MATLAB & środowisko obliczeniowe (ang. \textit{matrix laboratory}) \\
   MoCap & rejestracja ruchu (ang. \textit{motion capture}) \\
   RMSE & pierwiastek ze średniego błędu kwadratowego \\
   SSE & suma kwadratów różnic między modelem a danymi \\
@@ -121,8 +134,9 @@ czasu.
 \end{aligned}
 \end{equation}
 
-W równaniu~\eqref{eq:uklad} funkcja $\atantwo$ zwraca kąt na podstawie dwóch
-argumentów. Operacja modulo $2\pi$ sprowadza ten kąt do przedziału
+W równaniu~\eqref{eq:uklad} $\phi$ oznacza kąt fazowy. Funkcja $\atantwo$
+wyznacza go z położenia punktu $(\alpha/\amax,\gamma)$ względem dodatniej
+półosi poziomej, a operacja modulo $2\pi$ sprowadza wynik do przedziału
 $[0,2\pi)$. Przyjęliśmy warunki początkowe z zadania~\cite{zadanie}.
 Chwila $t=0$ odpowiada maksymalnemu wychyleniu kości udowej do tyłu.
 
@@ -197,33 +211,38 @@ o kandydatów z FFT. Szczegóły ustawień opisujemy w rozdziale~\ref{sec:metody
 \section{Metodyka eksperymentów}
 \label{sec:metodyka}
 
-Obliczenia przeprowadziliśmy w MATLAB-ie R2025b. Podczas generowania danych
+Dopasowania przeprowadziliśmy w MATLAB-ie R2025b. Podczas generowania danych
 syntetycznych ustawiliśmy tolerancję względną \texttt{ode45} na $10^{-8}$,
 a bezwzględną na $10^{-10}$. Przy obliczaniu trajektorii w funkcji celu
 wynosiły one odpowiednio $10^{-6}$ i $10^{-8}$. Kąty w obliczeniach
-wyrażaliśmy w radianach. Wyniki kątowe podajemy w stopniach, długości
-w centymetrach, a czas w sekundach.
+wyrażaliśmy w radianach. W tabelach i na wykresach przeliczyliśmy je
+na stopnie. Długości wyraziliśmy w centymetrach, a czas w sekundach.
 
 Do oszacowania punktu startowego wygładzaliśmy kąty średnią ruchomą z oknem
 około \ensuremath{0{,}05\,\mathrm{s}}. Przy rozpoznawaniu maksimów $\alpha$ przyjęliśmy
-odstęp co najmniej \ensuremath{0{,}55\,\mathrm{s}}. Rozpatrywaliśmy częstotliwość z tych maksimów,
-częstotliwość dominującą z FFT oraz połowy obu tych wartości. Wybieraliśmy
-kandydata z przedziału od \ensuremath{0{,}4\,\mathrm{Hz}} do \ensuremath{2{,}2\,\mathrm{Hz}}, dla którego
-sinusoida najlepiej opisywała wygładzony przebieg $\alpha$. Gdy brakowało
-informacji pozwalających odczytać częstotliwość, wartością domyślną było
+odstęp około \ensuremath{0{,}55\,\mathrm{s}} jako minimum. Pierwszą częstotliwość
+oszacowaliśmy jako odwrotność mediany odstępów między kolejnymi maksimami.
+Drugą odczytaliśmy z największego modułu FFT po odjęciu średniej kąta,
+w paśmie od \ensuremath{0{,}4\,\mathrm{Hz}} do \ensuremath{2{,}2\,\mathrm{Hz}}.
+Sprawdzaliśmy także połowy obu częstotliwości. Dla każdego kandydata $f$
+z tego pasma dobieraliśmy współczynniki $a$ i~$b$ w przebiegu
+$a\cos(2\pi f t)+b\sin(2\pi f t)$ metodą najmniejszych kwadratów.
+Wybieraliśmy częstotliwość o najmniejszej sumie kwadratów różnic względem
+wygładzonego $\alpha$. Wartością zastępczą przy braku odczytu było
 \ensuremath{0{,}95\,\mathrm{Hz}}. Przed właściwą optymalizacją porównywaliśmy SSE dla
 wybranego punktu oraz dla punktu z dwukrotnie mniejszą częstotliwością,
 o ile ta wynosiła co najmniej \ensuremath{0{,}4\,\mathrm{Hz}}.
 
 W funkcji celu dopuszczaliśmy częstotliwości od \ensuremath{0{,}2\,\mathrm{Hz}} do
-\ensuremath{3{,}0\,\mathrm{Hz}}, parametry kątowe od \ensuremath{1^\circ} i długości obu kości
-od \ensuremath{5\,\mathrm{cm}} do \ensuremath{80\,\mathrm{cm}}. Wartości spoza tych
-zakresów otrzymywały wysoką wartość SSE.
+\ensuremath{3{,}0\,\mathrm{Hz}}, oba parametry kątowe od \ensuremath{1^\circ}
+wzwyż (bez górnego ograniczenia) i długości od \ensuremath{5\,\mathrm{cm}}
+do \ensuremath{80\,\mathrm{cm}}. Poza tymi zakresami oraz w razie błędu
+obliczania trajektorii funkcja celu zwracała karę $10^{12}\,\mathrm{cm}^2$.
 
 \subsection{Dane syntetyczne bez szumu}
 
 W pierwszym teście przyjęliśmy parametry z treści zadania~\cite{zadanie},
-a w drugim zmieniliśmy wszystkie pięć wartości. Zadane liczby podajemy
+a w drugim zmieniliśmy wszystkie pięć wartości. Oba zestawy podaliśmy
 w tabeli~\ref{tab:synt}. Dla obu zestawów obliczyliśmy rozwiązanie na
 siatce o kroku $\Delta t=\ensuremath{0{,}01\,\mathrm{s}}$, od zera do trzech okresów
 ruchu, z ostatnią próbką na siatce nieprzekraczającą tego czasu. Dane
@@ -240,7 +259,8 @@ dodawaliśmy niezależny błąd $\varepsilon\sim\mathcal N(0,\sigma^2)$.
 Przyjęliśmy cztery wartości $\sigma$ w centymetrach podane
 w tabeli~\ref{tab:szum}. Na każdym dodatnim poziomie wykonaliśmy
 $R=10$ losowań i za każdym razem ponownie dopasowaliśmy wszystkie parametry.
-Przypadek bez szumu policzyliśmy raz. Ustawiliśmy ziarno generatora
+Za punkt odniesienia przyjęliśmy wynik pierwszego zestawu bez szumu
+z tabeli~\ref{tab:synt}. Ustawiliśmy ziarno generatora
 na~1. Dla pojedynczego parametru $p$ oznaczyliśmy przez $\widehat p_j$
 estymatę uzyskaną w powtórzeniu $j$ i obliczyliśmy jego RMSE
 względem wartości zadanej.
@@ -260,7 +280,9 @@ Dla SUBJ16 i SUBJ136 pierwsza dostępna próba chodu miała numer~2.
 W pozostałych przypadkach była to próba~1. We wszystkich nagraniach
 analizowaliśmy lewą kończynę.
 
-Pliki C3D odczytaliśmy za pomocą MoCap Toolbox~\cite{mocap}. Z każdego
+Kamery rejestrowały ruch z częstotliwością \ensuremath{100\,\mathrm{Hz}}~\cite{artykul}.
+Częstotliwość próbkowania odczytaliśmy z każdego pliku C3D za pomocą
+MoCap Toolbox~\cite{mocap}. Z każdego
 nagrania pobraliśmy położenia środków trzech stawów o oznaczeniach
 \texttt{LFEP} (biodro), \texttt{LFEO} (kolano) i \texttt{LTIO}
 (staw skokowy). Wybraliśmy najdłuższy ciągły fragment ze wszystkimi trzema
@@ -270,7 +292,7 @@ a pionową przyjęliśmy z układu pomiarowego. Do dopasowania użyliśmy
 współrzędnych w centymetrach.
 
 Żeby dobrać początek i koniec fragmentu, wygładzaliśmy przebieg $\alpha$
-średnią ruchomą z oknem około \ensuremath{0{,}05\,\mathrm{s}}. Szukaliśmy minimów
+średnią ruchomą z oknem pięciu próbek (około \ensuremath{0{,}05\,\mathrm{s}}). Szukaliśmy minimów
 oddalonych od siebie o co najmniej około \ensuremath{0{,}35\,\mathrm{s}}. Wybieraliśmy
 minima o wyrazistości co najmniej \ensuremath{10\,\%} rozstępu wygładzonego
 przebiegu i położone w dolnych \ensuremath{35\,\%} jego zakresu. Do funkcji
@@ -280,27 +302,40 @@ minimum. Początek fragmentu przyjmowaliśmy za $t=0$.
 W analizie nagrań limit wynosił 1200 iteracji i 2000 obliczeń funkcji
 celu, a tolerancje zmiany argumentu i wartości funkcji celu wynosiły
 odpowiednio $10^{-6}$ i $10^{-8}$. Po wyczerpaniu limitu wznawialiśmy
-optymalizację z uzyskanych parametrów, z tolerancjami $10^{-5}$
-i $10^{-3}$. Wyniki po takim wznowieniu uzyskaliśmy w 11 przypadkach.
+optymalizację, ponownie sprawdzając uzyskaną częstotliwość i jej połowę.
+Na wznowienie przeznaczyliśmy kolejne 1200 iteracji i 2000 obliczeń funkcji
+celu, przy tolerancjach $10^{-5}$ i $10^{-3}$. Wznowienie było potrzebne
+w 11 nagraniach.
 
-Dla pomiarów rzeczywistych ocenialiśmy zgodność przebiegu, ponieważ wartości
-parametrów modelu nie były znane. Obliczyliśmy RMSE współrzędnej i RMSE
-kąta kolanowego według wzorów~\eqref{eq:rmse-nagr}. Wartość $\beta(t_i)$
-wyznaczaliśmy z geometrii pomiaru, a $\widehat\beta(t_i)$ otrzymywaliśmy
-z dopasowanego modelu. Po jednym wyniku RMSE kąta kolanowego na osobę
-wykorzystaliśmy na histogramie i przy wyborze przykładów.
+Dla nagrań porównaliśmy każdą z czterech współrzędnych z jej odpowiednikiem
+w modelu. Z geometrii pomiaru~\eqref{eq:geometria} wyznaczyliśmy też
+przebiegi obu kątów. RMSE współrzędnych i kąta kolanowego obliczyliśmy
+według wzorów~\eqref{eq:rmse-nagr}. Dla kąta biodrowego postąpiliśmy tak
+samo, podstawiając $\alpha$ i $\widehat\alpha$ w miejsce $\beta$
+i $\widehat\beta$. Przebieg $\widehat\alpha$ obliczyliśmy ze
+wzoru~\eqref{eq:analityczne} dla dopasowanych parametrów.
 
 \begin{equation}
   \label{eq:rmse-nagr}
-  \rmse_{\mathrm{wsp}} = \sqrt{\frac{\sse(\boldsymbol p)}{4N}},
+  \rmse_{\mathrm{wsp}} = \sqrt{\frac{\sse(\widehat{\boldsymbol p})}{4N}},
   \qquad
   \rmse_{\beta} = \sqrt{\frac{1}{N}\sum_{i=1}^{N}
       \bigl(\widehat\beta(t_i)-\beta(t_i)\bigr)^2}.
 \end{equation}
 
-Skrypt \texttt{main.m} odtwarza doświadczenia syntetyczne,
-a \texttt{analiza\_grupy.m} odtwarza wyniki nagrań. Oba skrypty zapisują
-tabele i wykresy w folderze \texttt{projekt/wyniki}.
+Częstotliwość z pomiaru obliczyliśmy, dzieląc liczbę pełnych cykli przez
+czas od pierwszego do ostatniego wybranego minimum. Dla każdej osoby
+porównaliśmy też dopasowane długości $\lfem$ i $\ltib$ z medianami
+odległości biodro--kolano i kolano--kostka w tym samym fragmencie po rzucie
+na płaszczyznę chodu. Tak wyznaczone długości opisują odcinki między
+środkami stawów w dwóch wymiarach. Wynik każdej osoby uwzględniliśmy
+w podsumowaniu grupy z taką samą wagą.
+
+Doświadczenia syntetyczne wykonaliśmy skryptem \texttt{main.m}, a analizę
+nagrań skryptem \texttt{analiza\_grupy.m}. Oba zapisują wyniki w folderze
+\texttt{projekt/wyniki}. Dodatkowe miary dla biodra, długości odcinków
+i częstotliwości sprawdziliśmy w MATLAB-ie R2026b na zapisanych
+dopasowaniach i tych samych fragmentach nagrań.
 
 \section{Wyniki eksperymentów}
 \subsection{Odtworzenie parametrów bez szumu}
@@ -311,31 +346,34 @@ wyniosła \ensuremath{2{,}13\cdot 10^{-9}\,\mathrm{rad}}. Przy $\bmax=\ensuremat
 osiągnął \ensuremath{31{,}93^\circ}. Parametr $\bmax$ wpływa więc na przebieg kąta
 kolanowego i jego wartość może różnić się od szczytu tego przebiegu.
 
-W tabeli~\ref{tab:synt} wartości zadane i oszacowane są zgodne z dokładnością
-do czterech miejsc po przecinku. Dla pierwszego zestawu po dopasowaniu
+W obu zestawach oszacowania po zaokrągleniu do czterech miejsc po przecinku
+pokryły się z wartościami zadanymi. W tabeli~\ref{tab:synt} podaliśmy
+błędy bezwzględne przed tym zaokrągleniem. Dla pierwszego zestawu po dopasowaniu
 otrzymaliśmy SSE równe \ensuremath{3{,}84\cdot 10^{-8}\,\mathrm{cm}^2}, a dla drugiego
 \ensuremath{7{,}37\cdot 10^{-8}\,\mathrm{cm}^2}. Wynik wskazuje, że program odtwarza
 zadane parametry w obu sprawdzonych przypadkach.
 
 \begin{table}[htbp]
 \centering
-\caption{Parametry zadane i oszacowane w dwóch testach bez szumu.}
+\caption{Wartości zadane i błędy bezwzględne estymacji
+$|\widehat p-p|$ w dwóch testach bez szumu.}
 \label{tab:synt}
 \begin{tabular}{@{}clrrrrr@{}}
 \toprule
 Zestaw & Wartości & $f$ [Hz] & $\amax$ [$^\circ$] & $\bmax$ [$^\circ$]
        & $\lfem$ [cm] & $\ltib$ [cm] \\
 \midrule
-1 & Zadane      & 0,9500 & 18,0000 & 30,0000 & 36,0000 & 32,0000 \\
-1 & Oszacowane  & 0,9500 & 18,0000 & 30,0000 & 36,0000 & 32,0000 \\
+1 & Zadane & 0,95 & 18,00 & 30,00 & 36,00 & 32,00 \\
+  & Błąd & $1{,}14\cdot10^{-8}$ & $8{,}12\cdot10^{-6}$ &
+    $1{,}61\cdot10^{-5}$ & $2{,}84\cdot10^{-6}$ & $5{,}28\cdot10^{-6}$ \\
 \addlinespace
-2 & Zadane      & 1,1000 & 22,0000 & 40,0000 & 40,0000 & 34,0000 \\
-2 & Oszacowane  & 1,1000 & 22,0000 & 40,0000 & 40,0000 & 34,0000 \\
+2 & Zadane & 1,10 & 22,00 & 40,00 & 40,00 & 34,00 \\
+  & Błąd & $1{,}14\cdot10^{-8}$ & $1{,}73\cdot10^{-5}$ &
+    $1{,}15\cdot10^{-5}$ & $2{,}52\cdot10^{-6}$ & $3{,}08\cdot10^{-6}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{samepage}
 \subsection{Dokładność estymacji przy szumie}
 
 W tabeli~\ref{tab:szum} podaliśmy RMSE każdego parametru obliczone według
@@ -343,10 +381,11 @@ wzoru~\eqref{eq:rmse-param}. W tym doświadczeniu wzrost poziomu szumu
 zwiększał RMSE wszystkich parametrów. Spośród obu parametrów kątowych
 większy błąd miał $\bmax$. Przy $\sigma=\ensuremath{2{,}00\,\mathrm{cm}}$ RMSE
 wyniosło dla niego \ensuremath{0{,}361^\circ}, a dla $\amax$ było równe \ensuremath{0{,}137^\circ}.
-Błąd częstotliwości osiągnął \ensuremath{0{,}00053\,\mathrm{Hz}}. Błędy długości
-wyniosły \ensuremath{0{,}126\,\mathrm{cm}} dla kości udowej i
-\ensuremath{0{,}168\,\mathrm{cm}} dla kości piszczelowej.\par
-\end{samepage}
+W odniesieniu do wartości zadanych ($30^\circ$ i $18^\circ$) daje to
+odpowiednio $1{,}20\,\%$ i $0{,}76\,\%$. Błąd częstotliwości osiągnął
+\ensuremath{0{,}00053\,\mathrm{Hz}}. Każdy dodatni poziom szumu sprawdziliśmy
+w dziesięciu losowaniach, więc dokładne wartości RMSE zależą od wylosowanej
+próby.
 
 \begin{table}[htbp]
 \centering
