@@ -1,0 +1,492 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{projekt/wyniki/}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\intextsep}{7pt plus 2pt minus 1pt}
+\addto\captionspolish{%
+  \renewcommand{\figurename}{Rysunek}%
+  \renewcommand{\tablename}{Tabela}%
+  \renewcommand{\refname}{Wykorzystane źródła}%
+}
+
+\newcommand{\amax}{\alpha_{\max}}
+\newcommand{\bmax}{\beta_{\max}}
+\newcommand{\lfem}{l_{\mathrm f}}
+\newcommand{\ltib}{l_{\mathrm t}}
+\newcommand{\sse}{\mathrm{SSE}}
+\newcommand{\rmse}{\mathrm{RMSE}}
+\DeclareMathOperator{\atantwo}{atan2}
+
+\hypersetup{
+  pdftitle={Modelowanie chodu człowieka},
+  pdfauthor={Oliwia Partyka, Patrycja Borkowska, Ziemowit Jakuczun},
+  pdfsubject={Sprawozdanie z zadania projektowego nr 1}
+}
+
+\begin{document}
+\begin{titlepage}
+  \centering
+  {\Large Politechnika Warszawska\par}
+  \vspace{0.25em}
+  {\large Wydział Matematyki i Nauk Informacyjnych\par}
+  \vspace{2.8cm}
+  {\large Modelowanie matematyczne\par}
+  {\normalsize Semestr zimowy 2026/27\par}
+  \vspace{1.4cm}
+  {\Huge\bfseries Modelowanie chodu człowieka\par}
+  \vspace{0.5cm}
+  {\large Sprawozdanie z zadania projektowego nr 1\par}
+  \vspace{2cm}
+  {\large Zespół nr 1\par}
+  \vspace{0.5em}
+  {\large Oliwia Partyka\\Patrycja Borkowska\\Ziemowit Jakuczun\par}
+  \vspace{1.1cm}
+  {\normalsize Prowadzący --- dr inż. Jakub Wagner\par}
+  \vfill
+  {\normalsize Warszawa, 4 grudnia 2026 r.\par}
+\end{titlepage}
+\setcounter{page}{2}
+
+\tableofcontents
+
+\section*{Lista symboli matematycznych i akronimów}
+\phantomsection
+\addcontentsline{toc}{section}{Lista symboli matematycznych i akronimów}
+\begin{tabular}{@{}p{0.24\textwidth}p{0.69\textwidth}@{}}
+  $t,\ \Delta t$ & czas i odstęp czasu między próbkami \\
+  $\alpha,\ \beta$ & kąty zgięcia w stawie biodrowym i kolanowym \\
+  $\gamma,\ \phi$ & funkcja pomocnicza układu i kąt używany w równaniu na $\beta$ \\
+  $f$ & częstotliwość pełnego cyklu ruchu jednej kończyny \\
+  $\amax,\ \bmax$ & parametry modelu związane z zakresem zmian obu kątów \\
+  $\lfem,\ \ltib$ & długości kości udowej i kości piszczelowej \\
+  $x_{\mathrm k},y_{\mathrm k}$ & współrzędne środka stawu kolanowego względem biodra \\
+  $x_{\mathrm a},y_{\mathrm a}$ & współrzędne środka stawu skokowego względem biodra \\
+  $\boldsymbol p,\ p$ & wektor pięciu parametrów i pojedynczy parametr modelu \\
+  $\widehat{\vphantom{p}\cdot}$ & oznaczenie wartości wyznaczonej przez model lub estymator \\
+  $i,\ j$ & numer próbki i numer powtórzenia doświadczenia \\
+  $N,\ R$ & liczba próbek i liczba powtórzeń losowania szumu \\
+  $\varepsilon,\ \sigma$ & losowy błąd współrzędnej i jego odchylenie standardowe \\
+  $\mathcal N(0,\sigma^2)$ & rozkład normalny o średniej zero i wariancji $\sigma^2$ \\
+  $\atantwo$ & dwuargumentowa funkcja arcus tangens \\
+  \addlinespace
+  C3D & format pliku z pomiarami ruchu w trzech wymiarach \\
+  FFT & szybka transformata Fouriera (ang. \textit{fast Fourier transform}) \\
+  MATLAB & środowisko obliczeniowe użyte w projekcie \\
+  MoCap & rejestracja ruchu (ang. \textit{motion capture}) \\
+  RMSE & pierwiastek ze średniego błędu kwadratowego \\
+  SSE & suma kwadratów różnic między modelem a danymi \\
+  SUBJ & przedrostek identyfikatora uczestnika w zbiorze nagrań \\
+\end{tabular}
+
+\clearpage
+\section{Wprowadzenie}
+\subsection{Cel projektu}
+
+Sprawdziliśmy, czy z położeń kolana i kostki można wyznaczyć parametry prostego
+modelu chodu. Najpierw przetestowaliśmy program na danych syntetycznych, dla
+których znaliśmy wartości parametrów. Następnie dodaliśmy do współrzędnych szum
+i sprawdziliśmy jego wpływ na wyniki. Na końcu oceniliśmy, które cechy ruchu model
+odtwarza w nagraniach chodu zdrowych osób dorosłych.
+
+\subsection{Model ruchu kończyny}
+
+Model z treści zadania opisuje jedną kończynę dolną w dwóch wymiarach~\cite{zadanie}.
+Środek stawu biodrowego znajduje się w punkcie $(0,0)$. Oś $x$ biegnie w kierunku
+chodu, a oś $y$ jest skierowana pionowo w górę. Kąt $\alpha(t)$ opisuje zgięcie
+w stawie biodrowym, $\beta(t)$ opisuje zgięcie w stawie kolanowym, a $\gamma(t)$
+jest funkcją pomocniczą. Częstotliwość $f$ odpowiada liczbie pełnych cykli tej
+samej kończyny w ciągu sekundy. Parametry $\amax$ i $\bmax$ wpływają na zakres
+zmian kątów. W zapisie układu pomijamy argument $t$ przy funkcjach zależnych od
+czasu.
+
+\begin{equation}
+\label{eq:uklad}
+\begin{aligned}
+  \frac{\mathrm d\alpha}{\mathrm dt} &= -2\pi f\amax\gamma,\\
+  \frac{\mathrm d\beta}{\mathrm dt} &=
+    \frac{4}{3}\gamma^2\bmax
+    + \frac{8}{3}\gamma\alpha\frac{\bmax}{\amax}\phi,\\
+  \frac{\mathrm d\gamma}{\mathrm dt} &= \frac{2\pi f}{\amax}\alpha,\qquad
+  \phi=\atantwo\!\left(\gamma,\frac{\alpha}{\amax}\right)\bmod 2\pi.
+\end{aligned}
+\end{equation}
+
+W równaniu~\eqref{eq:uklad} funkcja $\atantwo$ zwraca kąt na podstawie dwóch
+argumentów. Operacja modulo $2\pi$ sprowadza ten kąt do przedziału
+$[0,2\pi)$. Przyjęliśmy warunki początkowe z zadania~\cite{zadanie}.
+Chwila $t=0$ odpowiada maksymalnemu wychyleniu kości udowej do tyłu.
+
+\begin{equation}
+  \label{eq:warunki}
+  \alpha(0)=-\amax,\qquad \beta(0)=0,\qquad \gamma(0)=0.
+\end{equation}
+
+Różniczkując pierwsze równanie układu~\eqref{eq:uklad} i podstawiając trzecie,
+otrzymujemy równanie oscylatora. Z warunków~\eqref{eq:warunki} wynika
+następujący przebieg kąta biodrowego, który wykorzystaliśmy do sprawdzenia
+rozwiązania numerycznego.
+
+\begin{equation}
+  \label{eq:analityczne}
+  \frac{\mathrm d^2\alpha}{\mathrm dt^2}=-(2\pi f)^2\alpha,
+  \qquad
+  \alpha(t)=-\amax\cos(2\pi f t).
+\end{equation}
+
+Długość kości udowej oznaczamy przez $\lfem$, a długość kości piszczelowej
+przez $\ltib$. Z kątów i długości wyznaczamy położenia środków stawu
+kolanowego $(x_{\mathrm k},y_{\mathrm k})$ oraz skokowego
+$(x_{\mathrm a},y_{\mathrm a})$ według zależności z zadania~\cite{zadanie}.
+
+\begin{equation}
+\label{eq:geometria}
+\begin{aligned}
+  x_{\mathrm k}&=\lfem\sin\alpha, &
+  y_{\mathrm k}&=-\lfem\cos\alpha,\\
+  x_{\mathrm a}&=x_{\mathrm k}-\ltib\sin(\beta-\alpha), &
+  y_{\mathrm a}&=y_{\mathrm k}-\ltib\cos(\beta-\alpha).
+\end{aligned}
+\end{equation}
+
+\subsection{Dopasowanie parametrów}
+
+Dla danego zestawu parametrów rozwiązywaliśmy układ numerycznie funkcją
+\texttt{ode45}~\cite{ode45}. Następnie liczyliśmy współrzędne
+z~\eqref{eq:geometria}. Dobieraliśmy wektor parametrów
+$\boldsymbol p=(f,\amax,\bmax,\lfem,\ltib)$ tak, aby współrzędne z modelu
+były możliwie bliskie danym. Wartości wyznaczone przez model oznaczamy
+daszkiem. Dla $N$ próbek w chwilach $t_i$, gdzie $i$ jest numerem próbki,
+funkcja celu ma postać
+
+\begin{equation}
+\label{eq:sse}
+\begin{aligned}
+\sse(\boldsymbol p)=\sum_{i=1}^{N}\big[
+ &(\widehat x_{\mathrm k}(t_i)-x_{\mathrm k}(t_i))^2
+ +(\widehat y_{\mathrm k}(t_i)-y_{\mathrm k}(t_i))^2\\
+ &+(\widehat x_{\mathrm a}(t_i)-x_{\mathrm a}(t_i))^2
+ +(\widehat y_{\mathrm a}(t_i)-y_{\mathrm a}(t_i))^2\big].
+\end{aligned}
+\end{equation}
+
+Do szukania minimum użyliśmy \texttt{fminsearch}. Funkcja stosuje metodę
+Neldera--Meada, która porównuje wartości funkcji celu dla kolejnych punktów
+i nie wymaga obliczania pochodnych~\cite{fminsearch}. Szuka minimum
+lokalnego, dlatego wynik zależy od punktu startowego. Optymalizowaliśmy
+logarytmy wartości parametrów, co zapewnia ich dodatniość po przeliczeniu
+wyniku z powrotem.
+
+Punkt startowy obliczaliśmy z geometrii pomiaru. Kąty odtwarzaliśmy
+z kierunków odcinków łączących biodro, kolano i kostkę, odwracając
+zależności~\eqref{eq:geometria}. Długości na start były medianami długości
+odcinków po wszystkich próbkach. Po krótkim wygładzeniu kątów za początkowe
+wartości $\amax$ i $\bmax$ braliśmy ich maksima. Przybliżoną częstotliwość
+wyznaczaliśmy z odstępu między maksimami $\alpha$ i uzupełnialiśmy ją
+o kandydatów z FFT. Szczegóły ustawień opisujemy w rozdziale~\ref{sec:metodyka}.
+
+\section{Metodyka eksperymentów}
+\label{sec:metodyka}
+
+Obliczenia przeprowadziliśmy w MATLAB-ie R2025b. Podczas generowania danych
+syntetycznych ustawiliśmy tolerancję względną \texttt{ode45} na $10^{-8}$,
+a bezwzględną na $10^{-10}$. Przy obliczaniu trajektorii w funkcji celu
+wynosiły one odpowiednio $10^{-6}$ i $10^{-8}$. Kąty w obliczeniach
+wyrażaliśmy w radianach. Wyniki kątowe podajemy w stopniach, długości
+w centymetrach, a czas w sekundach.
+
+Do oszacowania punktu startowego wygładzaliśmy kąty średnią ruchomą z oknem
+około \ensuremath{0{,}05\,\mathrm{s}}. Przy rozpoznawaniu maksimów $\alpha$ przyjęliśmy
+odstęp co najmniej \ensuremath{0{,}55\,\mathrm{s}}. Rozpatrywaliśmy częstotliwość z tych maksimów,
+częstotliwość dominującą z FFT oraz połowy obu tych wartości. Wybieraliśmy
+kandydata z przedziału od \ensuremath{0{,}4\,\mathrm{Hz}} do \ensuremath{2{,}2\,\mathrm{Hz}}, dla którego
+sinusoida najlepiej opisywała wygładzony przebieg $\alpha$. Gdy brakowało
+informacji pozwalających odczytać częstotliwość, wartością domyślną było
+\ensuremath{0{,}95\,\mathrm{Hz}}. Przed właściwą optymalizacją porównywaliśmy SSE dla
+wybranego punktu oraz dla punktu z dwukrotnie mniejszą częstotliwością,
+o ile ta wynosiła co najmniej \ensuremath{0{,}4\,\mathrm{Hz}}.
+
+W funkcji celu dopuszczaliśmy częstotliwości od \ensuremath{0{,}2\,\mathrm{Hz}} do
+\ensuremath{3{,}0\,\mathrm{Hz}}, parametry kątowe od \ensuremath{1^\circ} i długości obu kości
+od \ensuremath{5\,\mathrm{cm}} do \ensuremath{80\,\mathrm{cm}}. Wartości spoza tych
+zakresów otrzymywały wysoką wartość SSE.
+
+\subsection{Dane syntetyczne bez szumu}
+
+W pierwszym teście przyjęliśmy parametry z treści zadania~\cite{zadanie},
+a w drugim zmieniliśmy wszystkie pięć wartości. Zadane liczby podajemy
+w tabeli~\ref{tab:synt}. Dla obu zestawów obliczyliśmy rozwiązanie na
+siatce o kroku $\Delta t=\ensuremath{0{,}01\,\mathrm{s}}$, od zera do trzech okresów
+ruchu, z ostatnią próbką na siatce nieprzekraczającą tego czasu. Dane
+wejściowe estymatora stanowiły wyłącznie czasy i współrzędne. Porównaliśmy
+wyniki z zadanymi parametrami oraz sprawdziliśmy $\alpha(t)$ względem
+wzoru~\eqref{eq:analityczne}. Dla danych syntetycznych limit optymalizacji
+wynosił 250 iteracji i 400 obliczeń funkcji celu. Tolerancje zmiany argumentu
+i wartości funkcji celu wynosiły odpowiednio $10^{-6}$ i $10^{-8}$.
+
+\subsection{Wpływ szumu na estymację}
+
+Do każdej z czterech współrzędnych pierwszego zestawu w każdej próbce
+dodawaliśmy niezależny błąd $\varepsilon\sim\mathcal N(0,\sigma^2)$.
+Przyjęliśmy cztery wartości $\sigma$ w centymetrach podane
+w tabeli~\ref{tab:szum}. Na każdym dodatnim poziomie wykonaliśmy
+$R=10$ losowań i za każdym razem ponownie dopasowaliśmy wszystkie parametry.
+Przypadek bez szumu policzyliśmy raz. Ustawiliśmy ziarno generatora
+na~1. Dla pojedynczego parametru $p$ oznaczyliśmy przez $\widehat p_j$
+estymatę uzyskaną w powtórzeniu $j$ i obliczyliśmy jego RMSE
+względem wartości zadanej.
+
+\begin{equation}
+  \label{eq:rmse-param}
+  \rmse(p)=\sqrt{\frac{1}{R}\sum_{j=1}^{R}(\widehat p_j-p)^2}.
+\end{equation}
+
+\subsection{Nagrania chodu}
+
+Skorzystaliśmy z publicznego zbioru Van Criekinge i współautorów~\cite{artykul,dane}.
+Wybraliśmy część dotyczącą 138 zdrowych dorosłych. Dla każdej osoby
+wzięliśmy próbę chodu o najniższym dostępnym numerze większym od zera.
+Próba 0 służyła do kalibracji w pozycji stojącej~\cite{artykul}.
+Dla SUBJ16 i SUBJ136 pierwsza dostępna próba chodu miała numer~2.
+W pozostałych przypadkach była to próba~1. We wszystkich nagraniach
+analizowaliśmy lewą kończynę.
+
+Pliki C3D odczytaliśmy za pomocą MoCap Toolbox~\cite{mocap}. Z każdego
+nagrania pobraliśmy położenia środków trzech stawów o oznaczeniach
+\texttt{LFEP} (biodro), \texttt{LFEO} (kolano) i \texttt{LTIO}
+(staw skokowy). Wybraliśmy najdłuższy ciągły fragment ze wszystkimi trzema
+punktami. W każdej klatce odjęliśmy położenie biodra. Współrzędne poziome
+rzutowaliśmy na kierunek przemieszczenia biodra w tym fragmencie,
+a pionową przyjęliśmy z układu pomiarowego. Do dopasowania użyliśmy
+współrzędnych w centymetrach.
+
+Żeby dobrać początek i koniec fragmentu, wygładzaliśmy przebieg $\alpha$
+średnią ruchomą z oknem około \ensuremath{0{,}05\,\mathrm{s}}. Szukaliśmy minimów
+oddalonych od siebie o co najmniej około \ensuremath{0{,}35\,\mathrm{s}}. Wybieraliśmy
+minima o wyrazistości co najmniej \ensuremath{10\,\%} rozstępu wygładzonego
+przebiegu i położone w dolnych \ensuremath{35\,\%} jego zakresu. Do funkcji
+celu trafiały oryginalne próbki od pierwszego do ostatniego takiego
+minimum. Początek fragmentu przyjmowaliśmy za $t=0$.
+
+W analizie nagrań limit wynosił 1200 iteracji i 2000 obliczeń funkcji
+celu, a tolerancje zmiany argumentu i wartości funkcji celu wynosiły
+odpowiednio $10^{-6}$ i $10^{-8}$. Po wyczerpaniu limitu wznawialiśmy
+optymalizację z uzyskanych parametrów, z tolerancjami $10^{-5}$
+i $10^{-3}$. Wyniki po takim wznowieniu uzyskaliśmy w 11 przypadkach.
+
+Dla pomiarów rzeczywistych ocenialiśmy zgodność przebiegu, ponieważ wartości
+parametrów modelu nie były znane. Obliczyliśmy RMSE współrzędnej i RMSE
+kąta kolanowego według wzorów~\eqref{eq:rmse-nagr}. Wartość $\beta(t_i)$
+wyznaczaliśmy z geometrii pomiaru, a $\widehat\beta(t_i)$ otrzymywaliśmy
+z dopasowanego modelu. Po jednym wyniku RMSE kąta kolanowego na osobę
+wykorzystaliśmy na histogramie i przy wyborze przykładów.
+
+\begin{equation}
+  \label{eq:rmse-nagr}
+  \rmse_{\mathrm{wsp}} = \sqrt{\frac{\sse(\boldsymbol p)}{4N}},
+  \qquad
+  \rmse_{\beta} = \sqrt{\frac{1}{N}\sum_{i=1}^{N}
+      \bigl(\widehat\beta(t_i)-\beta(t_i)\bigr)^2}.
+\end{equation}
+
+Skrypt \texttt{main.m} odtwarza doświadczenia syntetyczne,
+a \texttt{analiza\_grupy.m} odtwarza wyniki nagrań. Oba skrypty zapisują
+tabele i wykresy w folderze \texttt{projekt/wyniki}.
+
+\section{Wyniki eksperymentów}
+\subsection{Odtworzenie parametrów bez szumu}
+
+Przebieg $\alpha$ z rozwiązania numerycznego zgadzał się z rozwiązaniem
+analitycznym~\eqref{eq:analityczne}. Maksymalna różnica dla zestawu~1
+wyniosła \ensuremath{2{,}13\cdot 10^{-9}\,\mathrm{rad}}. Przy $\bmax=\ensuremath{30{,}00^\circ}$ kąt $\beta$
+osiągnął \ensuremath{31{,}93^\circ}. Parametr $\bmax$ wpływa więc na przebieg kąta
+kolanowego i jego wartość może różnić się od szczytu tego przebiegu.
+
+W tabeli~\ref{tab:synt} wartości zadane i oszacowane są zgodne z dokładnością
+do czterech miejsc po przecinku. Dla pierwszego zestawu po dopasowaniu
+otrzymaliśmy SSE równe \ensuremath{3{,}84\cdot 10^{-8}\,\mathrm{cm}^2}, a dla drugiego
+\ensuremath{7{,}37\cdot 10^{-8}\,\mathrm{cm}^2}. Wynik wskazuje, że program odtwarza
+zadane parametry w obu sprawdzonych przypadkach.
+
+\begin{table}[htbp]
+\centering
+\caption{Parametry zadane i oszacowane w dwóch testach bez szumu.}
+\label{tab:synt}
+\begin{tabular}{@{}clrrrrr@{}}
+\toprule
+Zestaw & Wartości & $f$ [Hz] & $\amax$ [$^\circ$] & $\bmax$ [$^\circ$]
+       & $\lfem$ [cm] & $\ltib$ [cm] \\
+\midrule
+1 & Zadane      & 0,9500 & 18,0000 & 30,0000 & 36,0000 & 32,0000 \\
+1 & Oszacowane  & 0,9500 & 18,0000 & 30,0000 & 36,0000 & 32,0000 \\
+\addlinespace
+2 & Zadane      & 1,1000 & 22,0000 & 40,0000 & 40,0000 & 34,0000 \\
+2 & Oszacowane  & 1,1000 & 22,0000 & 40,0000 & 40,0000 & 34,0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{samepage}
+\subsection{Dokładność estymacji przy szumie}
+
+W tabeli~\ref{tab:szum} podaliśmy RMSE każdego parametru obliczone według
+wzoru~\eqref{eq:rmse-param}. W tym doświadczeniu wzrost poziomu szumu
+zwiększał RMSE wszystkich parametrów. Spośród obu parametrów kątowych
+większy błąd miał $\bmax$. Przy $\sigma=\ensuremath{2{,}00\,\mathrm{cm}}$ RMSE
+wyniosło dla niego \ensuremath{0{,}361^\circ}, a dla $\amax$ było równe \ensuremath{0{,}137^\circ}.
+Błąd częstotliwości osiągnął \ensuremath{0{,}00053\,\mathrm{Hz}}. Błędy długości
+wyniosły \ensuremath{0{,}126\,\mathrm{cm}} dla kości udowej i
+\ensuremath{0{,}168\,\mathrm{cm}} dla kości piszczelowej.\par
+\end{samepage}
+
+\begin{table}[htbp]
+\centering
+\caption{RMSE oszacowanych parametrów dla czterech poziomów szumu.
+Każdy wiersz podsumowuje 10 losowań.}
+\label{tab:szum}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\sigma$ [cm] & $f$ [Hz] & $\amax$ [$^\circ$] & $\bmax$ [$^\circ$]
+              & $\lfem$ [cm] & $\ltib$ [cm]\\
+\midrule
+0,10 & 0,00003 & 0,006 & 0,026 & 0,007 & 0,012 \\
+0,50 & 0,00012 & 0,030 & 0,084 & 0,036 & 0,041 \\
+1,00 & 0,00019 & 0,104 & 0,230 & 0,065 & 0,076 \\
+2,00 & 0,00053 & 0,137 & 0,361 & 0,126 & 0,168 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dopasowanie do pomiarów chodu}
+
+Najpierw przyjrzeliśmy się pierwszym trzem uczestnikom zbioru.
+Częstotliwość z pomiaru obliczyliśmy, dzieląc liczbę pełnych cykli przez
+czas analizowanego fragmentu. Dla każdej z tych osób częstotliwość modelu
+różniła się od częstotliwości z pomiaru o mniej niż \ensuremath{0{,}03\,\mathrm{Hz}}.
+Tabela~\ref{tab:trzy} pokazuje równocześnie wyraźne różnice w przebiegu
+kąta kolanowego. U SUBJ03 maksymalne zgięcie wyniosło w pomiarze
+\ensuremath{60{,}16^\circ}, a w modelu \ensuremath{5{,}25^\circ}. Zbliżony rytm cyklu może więc
+wystąpić nawet przy dużym błędzie zgięcia.
+
+\begin{table}[htbp]
+\centering
+\caption{Wyniki dopasowania dla pierwszych trzech osób. Każdy pomiar
+obejmuje dwa cykle ruchu lewej kończyny.}
+\label{tab:trzy}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Osoba & $f$ z pomiaru [Hz] & $f$ z modelu [Hz]
+      & $\rmse_{\mathrm{wsp}}$ [cm] & $\rmse_{\beta}$ [$^\circ$] \\
+\midrule
+SUBJ01 & 0,94 & 0,96 & 4,36 & 19,73 \\
+SUBJ02 & 0,97 & 0,98 & 4,59 & 25,12 \\
+SUBJ03 & 0,85 & 0,87 & 4,75 & 24,73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Wyniki dla całej grupy}
+\enlargethispage{\baselineskip}
+
+W analizie całej grupy otrzymaliśmy wynik dla 136 z 138 osób. Dla SUBJ122
+i SUBJ136 reguła wyboru fragmentu nie znalazła dwóch wyraźnych minimów
+potrzebnych do wyznaczenia pełnego cyklu. Mediana RMSE kąta kolanowego
+wyniosła \ensuremath{16{,}32^\circ}, średnia \ensuremath{17{,}36^\circ}, a zakres wyników wyniósł od
+\ensuremath{8{,}50^\circ} do \ensuremath{36{,}32^\circ}. Rysunek~\ref{fig:hist} pokazuje rozkład tych
+błędów. U 133 z 136 osób model zaniżył największe zgięcie kolana
+w analizowanym fragmencie.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.76\textwidth]{histogram_RMSE.png}
+\caption{Rozkład RMSE kąta zgięcia w stawie kolanowym dla 136 osób.
+Każda osoba wnosi jedną wartość błędu. Linia przerywana oznacza medianę.}
+\label{fig:hist}
+\end{figure}
+
+Na rysunku~\ref{fig:przyklady} porównaliśmy osoby o najmniejszym
+i największym RMSE kąta kolanowego. U SUBJ22 model odtwarzał położenie
+w czasie głównych szczytów, a największe zgięcie wyniosło \ensuremath{49{,}03^\circ}
+przy \ensuremath{55{,}58^\circ} w pomiarze. U SUBJ40 model dawał niemal płaski
+przebieg. Największe zgięcie wyniosło \ensuremath{1{,}02^\circ} wobec \ensuremath{73{,}16^\circ}
+w pomiarze. Przykłady pokazują, jak różna może być jakość dopasowania
+przy tej samej procedurze estymacji.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.95\textwidth]{przyklady_kolano.png}
+\caption{Kąt zgięcia w stawie kolanowym dla osób o najmniejszym
+i największym RMSE w badanej grupie. Porównanie dotyczy lewej kończyny
+w próbie chodu nr~1 każdej osoby.}
+\label{fig:przyklady}
+\end{figure}
+
+\clearpage
+\section{Wnioski}
+
+Program poprawnie odzyskał pięć parametrów w obu testach bez szumu.
+W badaniu wpływu niepewności większy szum pogarszał dokładność. Wśród
+dwóch parametrów kątowych większy błąd miał $\bmax$. Te wyniki dotyczą
+położeń wygenerowanych z tego samego modelu, do którego następnie
+dopasowaliśmy dane.
+
+W pierwszych trzech nagraniach model dobrze uchwycił rytm chodu.
+W szerszej grupie miał jednak wyraźny problem z opisem zgięcia w stawie
+kolanowym. U 133 z 136 osób zaniżył szczyt zgięcia, a mediana błędu
+całego przebiegu wyniosła \ensuremath{16{,}32^\circ}. Model może więc służyć do
+przybliżonego opisu rytmu ruchu w sprawdzonych przykładach. Jego
+przydatność do odtwarzania zgięcia kolana jest ograniczona.
+
+Na jakość dopasowania mogą wpływać uproszczenia modelu. Ruch
+przestrzenny sprowadzamy do dwóch wymiarów, a model zakłada między innymi
+$\beta(0)=0$, podczas gdy w części nagrań na początku wybranego fragmentu
+kolano jest już zgięte. Ponadto optymalizacja minimalizuje łączny
+błąd współrzędnych. Niska wartość tej miary nie gwarantuje małego błędu
+każdego kąta. Uzyskane wnioski odnoszą się do wybranych prób lewej
+kończyny i zastosowanej metody dopasowania.
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Wykorzystane źródła}
+\bibitem{zadanie}
+Politechnika Warszawska, Wydział Matematyki i Nauk Informacyjnych,
+\textit{Modelowanie chodu człowieka. Zadanie projektowe nr 1},
+materiały do przedmiotu Modelowanie matematyczne, semestr zimowy 2026/27.
+
+\bibitem{ode45}
+MathWorks, \textit{ode45}, dokumentacja MATLAB-a.
+\url{https://www.mathworks.com/help/matlab/ref/ode45.html}
+
+\bibitem{fminsearch}
+MathWorks, \textit{fminsearch}, dokumentacja MATLAB-a.
+\url{https://www.mathworks.com/help/matlab/ref/fminsearch.html}
+
+\bibitem{artykul}
+T. Van Criekinge, W. Saeys, S. Truijen, L. Vereeck, L.~H. Sloot i
+A. Hallemans, \textit{A full-body motion capture gait dataset of 138
+able-bodied adults across the life span and 50 stroke survivors},
+Scientific Data, t.~10, art.~852, 2023.
+\url{https://doi.org/10.1038/s41597-023-02767-y}
+
+\bibitem{dane}
+T. Van Criekinge, W. Saeys, S. Truijen, L. Vereeck, L. Sloot i
+A. Hallemans, \textit{C3D files of 3D full-body gait kinematics,
+kinetics and EMG of 138 able-bodied adults}, Figshare, 2023, wersja~1.
+\url{https://doi.org/10.6084/m9.figshare.24192480.v1}
+
+\bibitem{mocap}
+B. Burger i P. Toiviainen, \textit{MoCap Toolbox -- A Matlab toolbox
+for computational analysis of movement data}, Proceedings of the
+Sound and Music Computing Conference, Stockholm, 2013, s.~172--178.
+\url{https://github.com/mocaptoolbox/mocaptoolbox}
+\end{thebibliography}
+\end{document}
