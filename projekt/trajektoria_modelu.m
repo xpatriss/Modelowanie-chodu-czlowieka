@@ -1,5 +1,5 @@
 function [xk, yk, xa, ya, z] = trajektoria_modelu(t, p)
-% Współrzędne z układu (1). t = 0: udo maksymalnie z tyłu.
+% Współrzędne z układu (1). t = 0: kość udowa maksymalnie z tyłu.
 
 t = t(:);
 opcje = odeset(RelTol=1e-6, AbsTol=1e-8);

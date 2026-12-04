@@ -61,7 +61,7 @@ f = 0{,}95~\mathrm{Hz},\quad
 l_{\mathrm{f}} = 36~\mathrm{cm},\quad
 l_{\mathrm{t}} = 32~\mathrm{cm}.
 \]
-Warunki początkowe: $\alpha(0) = -\amax$, $\beta(0) = 0$, $\gamma(0) = 0$. Chwila $t = 0$ jest wtedy, gdy udo jest wychylone maksymalnie do tyłu.
+Warunki początkowe: $\alpha(0) = -\amax$, $\beta(0) = 0$, $\gamma(0) = 0$. Chwila $t = 0$ jest wtedy, gdy kość udowa jest wychylona maksymalnie do tyłu.
 W MATLAB-ie $\sin$, $\cos$, $\operatorname{atan2}$ i \texttt{ode45} liczą kąty w radianach. Wartości $18^{\circ}$ i $30^{\circ}$ przeliczymy przez $\pi/180$ przed całkowaniem. W omówieniu wyników kąty podamy w stopniach. Operację $\bmod\,2\pi$ z~\eqref{eq:model} realizuje funkcja \texttt{mod}, zgodnie z instrukcją.
 \section{Co da się odczytać z samego modelu}
 Równania na $\alpha$ i $\gamma$ nie zależą od $\beta$. Różniczkując pierwsze z nich i podstawiając trzecie, dostajemy oscylator harmoniczny
@@ -106,7 +106,7 @@ Przy danych bez szumu pięć parametrów rozdziela się: $l_{\mathrm{f}}$ i $l_{
   \[
   \alpha(t) \approx -A\cos\bigl(2\pi f (t-t_{0})\bigr).
   \]
-  Na danych syntetycznych $t_{0} = 0$ i $A = \amax$. Na danych rzeczywistych $t_{0}$ zostawiamy wolne, bo początek nagrania nie musi pokrywać się z maksymalnym wychyleniem uda do tyłu.
+  Na danych syntetycznych $t_{0} = 0$ i $A = \amax$. Na danych rzeczywistych $t_{0}$ zostawiamy wolne, bo początek nagrania nie musi pokrywać się z maksymalnym wychyleniem kości udowej do tyłu.
   \item Przy znanym $f$ liczymy numerycznie całkę z~\eqref{eq:beta} i wyznaczamy $\bmax$ regresją liniową względem odtworzonego $\beta(t)$.
 \end{enumerate}
 \subsection{Estymacja łączna, jako porównanie}

@@ -6,7 +6,9 @@ Nasz projekt z modelowania matematycznego · Oliwia, Pati i Ziemek
 
 ## Co właściwie sprawdzamy?
 
-Wyobraźmy sobie, że widzimy tylko, gdzie w kolejnych chwilach są kolano i kostka. Czy z ich ruchu da się odgadnąć długości obu części nogi, tempo chodu i to, jak noga się zgina? I czy taki prosty model poradzi sobie z nagraniem człowieka?
+Żeby pokazać obliczenia na żywo, otwórz w MATLAB-ie [konsultacje.m](projekt/konsultacje.m) i kliknij **Run**. Między wykresami przechodzimy dalej klawiszem Enter w Command Window.
+
+Wyobraźmy sobie, że widzimy tylko, gdzie w kolejnych chwilach są kolano i kostka. Czy z ich ruchu da się odgadnąć długości kości udowej i kości piszczelowej, tempo chodu i to, jak noga się zgina? I czy taki prosty model poradzi sobie z nagraniem człowieka?
 
 Najpierw sami ustawiliśmy pięć parametrów i wygenerowaliśmy ruch nogi. Potem daliśmy programowi same położenia stawów. Dla dwóch różnych zestawów odzyskał nasze liczby z dokładnością do zaokrąglenia. Sprawdziliśmy też, co się dzieje, kiedy położenia są trochę niedokładne. Im większy dodawaliśmy szum, tym dalej wyniki odbiegały od zadanych wartości.
 

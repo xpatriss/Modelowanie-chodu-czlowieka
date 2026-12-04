@@ -1,5 +1,7 @@
 # Co pokazać na konsultacjach
 
+**Pokaz na żywo.** Otwórz w MATLAB-ie [konsultacje.m](../konsultacje.m) i kliknij **Run**. Jeśli MATLAB zapyta o folder, wybierz **Change Folder**. Po każdym z pierwszych trzech wykresów obejrzyj go, a następnie kliknij w **Command Window** i naciśnij **Enter**. Badanie szumu trwa najdłużej. Po każdym poziomie szumu MATLAB wypisuje wynik. W ostatnim kroku pokazuje położenia stawów i tabelę dla trzech osób. Cztery obrazy i pełna tabela w tym folderze są aktualizowane podczas pokazu.
+
 **Cel projektu.** Z położenia kolana i kostki wyznaczamy pięć parametrów ruchu jednej nogi. W symulacji znamy wartości zadane i możemy sprawdzić dokładność programu. W nagraniu sprawdzamy, jak blisko model odtwarza zmierzony ruch.
 
 | Otwórz | Co pokazać |

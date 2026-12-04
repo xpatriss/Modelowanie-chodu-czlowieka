@@ -1,5 +1,5 @@
 function [t, z] = symuluj_chod(p, t_koniec, dt)
-% Całkowanie od warunku "udo maksymalnie z tyłu". t = 0 w tej chwili.
+% Całkowanie od warunku "kość udowa maksymalnie z tyłu". t = 0 w tej chwili.
 
 opcje = odeset(RelTol=1e-8, AbsTol=1e-10);
 z0 = [-p.amax; 0; 0];

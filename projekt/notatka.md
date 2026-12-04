@@ -8,13 +8,13 @@ Metoda w kodzie jest zgodna z konsultacją: **`fminsearch`** na sumie kwadratów
 
 ## Zadanie w jednym akapicie
 
-Model jednej nogi, biodro w (0, 0). Szukamy pięciu liczb określających częstotliwość, ruch uda i kolana oraz długości dwóch odcinków nogi. Najpierw sami generujemy chód i odzyskujemy znane parametry z położeń stawów. Potem dodajemy do położeń losowy błąd. Na końcu dopasowujemy model do pomiarów Vicon.
+Model jednej nogi, biodro w (0, 0). Szukamy pięciu liczb określających częstotliwość, wychylenie kości udowej i zgięcie w stawie kolanowym oraz długości dwóch odcinków nogi. Najpierw sami generujemy chód i odzyskujemy znane parametry z położeń stawów. Potem dodajemy do położeń losowy błąd. Na końcu dopasowujemy model do pomiarów Vicon.
 
 Jeden herc oznacza jeden pełny cykl tej samej nogi na sekundę.
 
 ## Co prowadzący podkreślił o kątach
 
-`amax` jest naprawdę największym wychyleniem uda. W symulacji `alfa` chodzi od −18° do +18°.
+`amax` jest naprawdę największym wychyleniem kości udowej. W symulacji `alfa` chodzi od −18° do +18°.
 
 `bmax` nie jest największym `beta`. W tym samym przebiegu `bmax = 30°`, a `beta` dochodzi do 31,9° i ma dwie górki na krok. Start bierzemy jako `max(beta)`, a `fminsearch` schodzi do właściwego `bmax`.
 
@@ -25,7 +25,7 @@ Jeden herc oznacza jeden pełny cykl tej samej nogi na sekundę.
 3. Funkcja celu: rozwiązujemy układ, liczymy `x,y` kolana i kostki, sumujemy kwadraty różnic względem pomiaru.
 4. `fminsearch` schodzi do minimum. Parametry trzymane dodatnie przez logarytm (`param_do_wektor`).
 
-W każdej klatce odejmujemy położenie biodra. Ustawiamy oś poziomą w kierunku chodu, a pionową w górę. Początek porównania przypada na wychylenie uda do tyłu. W tej chwili model zakłada wyprostowane kolano (β = 0°). W nagraniu kolano może być już zgięte.
+W każdej klatce odejmujemy położenie biodra. Ustawiamy oś poziomą w kierunku chodu, a pionową w górę. Początek porównania przypada na wychylenie kości udowej do tyłu. W tej chwili model zakłada wyprostowane kolano (β = 0°). W nagraniu kolano może być już zgięte.
 
 ## Co już wychodzi
 
@@ -47,7 +47,7 @@ Spośród dwóch parametrów kątowych większy błąd ma `bmax`. Przy szumie 2 
 
 ## Co pokazać na konsultacjach
 
-1. Otwórz [kąty w symulacji](wyniki/fale.png). Dla parametrów z zadania kąt uda osiąga 18°, a kolano dochodzi do 31,9° przy zadanym `bmax = 30°`. Bez szumu program odzyskuje wszystkie pięć zadanych wartości z dokładnością do zaokrąglenia.
+1. Otwórz [kąty w symulacji](wyniki/fale.png). Dla parametrów z zadania kąt wychylenia kości udowej osiąga 18°, a kolano dochodzi do 31,9° przy zadanym `bmax = 30°`. Bez szumu program odzyskuje wszystkie pięć zadanych wartości z dokładnością do zaokrąglenia.
 2. Pokaż tabelę szumu powyżej. Przy szumie 1 cm błąd RMSE parametru kąta kolana wynosi około 0,23°. Pomiary syntetyczne powstały z tych samych równań, które potem dopasowujemy.
 3. Otwórz [porównanie kątów](konsultacje/03_katy_z_nagran.png) oraz [położenie kolana i kostki](konsultacje/04_polozenie_stawow.png). Każda kolumna to jedna osoba. Niebieska linia przedstawia pomiar, a pomarańczowa dopasowany model.
 
@@ -63,12 +63,12 @@ W tych trzech próbach model odtwarza rytm cyklu z różnicą poniżej 0,03 Hz. 
 
 ## Jak odtworzyć pomiary rzeczywiste
 
-Wybraliśmy pierwsze trzy osoby z części zbioru dla zdrowych dorosłych, zawsze próbę chodu nr 1 i lewą nogę. Wszystkie trzy nagrania mają 100 klatek/s. W każdym porównujemy dwa pełne cykle. Granice wyznaczają pierwszy i ostatni wyraźny dołek kąta uda w ciągłym odcinku z poprawnymi danymi. Wygładzanie obejmuje 5 próbek i służy wyłącznie do wybrania granic. Do dopasowania wykorzystujemy oryginalne współrzędne.
+Wybraliśmy pierwsze trzy osoby z części zbioru dla zdrowych dorosłych, zawsze próbę chodu nr 1 i lewą nogę. Wszystkie trzy nagrania mają 100 klatek/s. W każdym porównujemy dwa pełne cykle. Granice wyznaczają pierwszy i ostatni wyraźny dołek kąta wychylenia kości udowej w ciągłym odcinku z poprawnymi danymi. Wygładzanie obejmuje 5 próbek i służy wyłącznie do wybrania granic. Do dopasowania wykorzystujemy oryginalne współrzędne.
 
 Na tym komputerze wystarczy uruchomić `konsultacje` w folderze `projekt`. Po sklonowaniu repozytorium na inny komputer trzeba uzupełnić dwa lokalne katalogi pomijane przez Git.
 
-- Do `projekt/zaplecze/dane/` skopiuj pliki `SUBJ1 (1).c3d`, `SUBJ2 (1).c3d`, `SUBJ3 (1).c3d` z folderów SUBJ01–SUBJ03 w archiwum `138_HealthyPiG.zip`. Próba oznaczona (0) jest kalibracją na stojąco. [Van Criekinge i in., Figshare](https://doi.org/10.6084/m9.figshare.24192480.v1)
-- Umieść MoCap Toolbox w `projekt/zaplecze/mocaptoolbox/`, tak aby bezpośrednio w tym katalogu leżał `mcread.m`. Skrypt sam dodaje ten katalog do ścieżki MATLAB-a. Przeliczono w MATLAB-ie R2025b z rewizją toolboxa `a2c34462f2423bbdd9f464728493437504368ce6`. [MoCap Toolbox](https://github.com/mocaptoolbox/mocaptoolbox/tree/a2c34462f2423bbdd9f464728493437504368ce6)
+- Do `projekt/narzedzia/dane/` skopiuj pliki `SUBJ1 (1).c3d`, `SUBJ2 (1).c3d`, `SUBJ3 (1).c3d` z folderów SUBJ01–SUBJ03 w archiwum `138_HealthyPiG.zip`. Próba oznaczona (0) jest kalibracją na stojąco. [Van Criekinge i in., Figshare](https://doi.org/10.6084/m9.figshare.24192480.v1)
+- Umieść MoCap Toolbox w `projekt/narzedzia/mocaptoolbox/`, tak aby bezpośrednio w tym katalogu leżał `mcread.m`. Skrypt sam dodaje ten katalog do ścieżki MATLAB-a. Przeliczono w MATLAB-ie R2025b z rewizją toolboxa `a2c34462f2423bbdd9f464728493437504368ce6`. [MoCap Toolbox](https://github.com/mocaptoolbox/mocaptoolbox/tree/a2c34462f2423bbdd9f464728493437504368ce6)
 
 Kody Plug-in Gait, jedna noga:
 
@@ -78,7 +78,7 @@ Kody Plug-in Gait, jedna noga:
 | `LFEO` albo `RFEO` | kolano |
 | `LTIO` albo `RTIO` | kostka |
 
-Pojedynczą próbę można też przeanalizować przez `analizuj_nagranie('zaplecze/dane/SUBJ1 (1).c3d', 'L', true)` po dodaniu MoCap Toolbox do ścieżki.
+Pojedynczą próbę można też przeanalizować przez `analizuj_nagranie('narzedzia/dane/SUBJ1 (1).c3d', 'L', true)` po dodaniu MoCap Toolbox do ścieżki.
 
 ## Pliki, które się liczą
 
@@ -89,7 +89,7 @@ Pojedynczą próbę można też przeanalizować przez `analizuj_nagranie('zaplec
 | `punkt_startowy.m` | maksima i odcinki |
 | `funkcja_celu.m` | suma kwadratów |
 | `trajektoria_modelu.m` | ode45 → x, y |
-| `przesun_do_szczytu.m` | t = 0 w szczycie uda w tył |
+| `przesun_do_szczytu.m` | t = 0 w maksymalnym wychyleniu kości udowej w tył |
 | `wczytaj_c3d.m`, `konczyna_z_pig.m` | nagranie |
 | `analizuj_nagranie.m` | cała ścieżka na `.c3d` |
 

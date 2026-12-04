@@ -56,7 +56,7 @@ Pięć parametrów: kadencja $f$, $\amax$, $\bmax$, długości $l_{\mathrm{f}}$ 
 Warunek początkowy z instrukcji: $\alpha(0)=-\amax$, $\beta(0)=0$, $\gamma(0)=0$.
 Jeden herc to jeden krok na sekundę; krok to jeden pełny obieg.
 
-Przy tych warunkach $\alpha(t)=-\amax\cos(2\pi f t)$. $\amax$ jest więc największym wychyleniem uda. $\bmax$ nie jest największym $\beta$: przy $f=\SI{0,95}{Hz}$, $\amax=\SI{18}{\degree}$, $\bmax=\SI{30}{\degree}$ kąt kolana dochodzi do $\SI{31,9}{\degree}$ i ma dwie górki na cykl (rys.~\ref{fig:fale}).
+Przy tych warunkach $\alpha(t)=-\amax\cos(2\pi f t)$. $\amax$ jest więc największym wychyleniem kości udowej. $\bmax$ nie jest największym $\beta$: przy $f=\SI{0,95}{Hz}$, $\amax=\SI{18}{\degree}$, $\bmax=\SI{30}{\degree}$ kąt kolana dochodzi do $\SI{31,9}{\degree}$ i ma dwie górki na cykl (rys.~\ref{fig:fale}).
 
 \section{Metoda}
 
@@ -157,7 +157,7 @@ Zbiór: \url{https://doi.org/10.6084/m9.figshare.c.6503791}, osoby zdrowe.
 Pliki \texttt{.c3d}, wczytanie: MoCap Toolbox (\texttt{mcread}).
 Jedna noga, kody Plug-in Gait: biodro \texttt{LFEP} albo \texttt{RFEP}, kolano \texttt{LFEO}/\texttt{RFEO}, kostka \texttt{LTIO}/\texttt{RTIO}.
 Od każdej klatki odejmujemy biodro. Płaszczyzna modelu: kierunek chodu i pion.
-Czas przesuwamy tak, by $t=0$ było w szczycie uda do tyłu. Dalej ten sam \texttt{fminsearch}.
+Czas przesuwamy tak, by $t=0$ było w maksymalnym wychyleniu kości udowej do tyłu. Dalej ten sam \texttt{fminsearch}.
 
 Nie ma tu wartości referencyjnych parametrów. Miara jakości to ta sama suma kwadratów oraz wykresy $\alpha$, $\beta$ i współrzędnych. Plan: kilka osób, jeden przebieg dobrze dopasowany i jeden słaby, potem ta sama miara na większej grupie. W kolanie modelu są dwie górki --- na nagraniu kształt może być inny.
 

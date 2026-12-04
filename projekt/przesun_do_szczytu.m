@@ -1,5 +1,5 @@
 function dane = przesun_do_szczytu(t, xk, yk, xa, ya, pelne_cykle)
-% t = 0 w pierwszym szczycie wychylenia uda do tyłu.
+% t = 0 przy pierwszym wyraźnym wychyleniu kości udowej maksymalnie do tyłu.
 
 t = t(:);
 if nargin < 6
@@ -15,7 +15,7 @@ minima = islocalmin(alfa_s, 'MinProminence', 0.1 * zakres, ...
 idx = find(minima & alfa_s < min(alfa_s) + 0.35 * zakres);
 if pelne_cykle
     if numel(idx) < 2
-        error('Za mało wyraźnych minimów uda, aby wybrać pełny cykl chodu.');
+        error('Za mało wyraźnych minimów kąta wychylenia kości udowej, aby wybrać pełny cykl chodu.');
     end
     koniec = idx(end);
 else

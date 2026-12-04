@@ -1,5 +1,5 @@
 function wyn = analizuj_nagranie(sciezka, strona, pelne_cykle)
-% c3d -> układ biodra -> t = 0 w szczycie uda w tył -> fminsearch.
+% c3d -> układ biodra -> t = 0 w maksymalnym wychyleniu kości udowej w tył -> fminsearch.
 
 if nargin < 2
     strona = 'L';
